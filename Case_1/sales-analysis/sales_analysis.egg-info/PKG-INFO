@@ -1,0 +1,9 @@
+Metadata-Version: 2.4
+Name: sales-analysis
+Version: 0.1.0
+Summary: Sales analysis project
+Requires-Dist: matplotlib>=3.10.6
+Requires-Dist: numpy>=2.3.3
+Requires-Dist: pandas>=2.3.3
+Requires-Dist: requests>=2.32.5
+Requires-Dist: seaborn>=0.13.2
