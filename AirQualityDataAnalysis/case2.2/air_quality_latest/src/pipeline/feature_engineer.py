@@ -52,10 +52,13 @@ class FeatureEngineer:
         logger.substep("Extracting Temporal Features")
         
         # TODO Copy the DataFrame into df_features to avoid modifying the original
+        df_features = df.copy()
         
         # TODO Ensure the date column is datetime type for proper extraction
+        df_features[DATE_COL] = pd.to_datetime(df_features[DATE_COL])
 
         # TODO Extract basic temporal components that affect air quality
+        df_features['month'] = df_features[DATE_COL].dt.month
         
         # Logging
         logger.success("Temporal features extracted")
@@ -80,8 +83,13 @@ class FeatureEngineer:
         logger.substep("Extracting Geographic Features")
         
         # TODO Copy the DataFrame into df_features to avoid modifying the original
+        df_features = df.copy()
         
         # TODO Create a unique location identifier by combining coordinates
+        df_features['location'] = (
+            df_features[LATITUDE_COL].astype(str) + "_" +
+            df_features[LONGITUDE_COL].astype(str)
+        )   
         # This allows the model to learn location-specific patterns
         
         # Logging
