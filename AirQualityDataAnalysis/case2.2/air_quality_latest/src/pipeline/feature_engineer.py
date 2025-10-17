@@ -64,6 +64,7 @@ class FeatureEngineer:
         df_features['month'] = df_features[DATE_COL].dt.month
         df_features['dayofweek'] = df_features[DATE_COL].dt.dayofweek
         df_features['hour'] = df_features[DATE_COL].dt.hour
+        df_features['day'] = df_features[DATE_COL].dt.day
         df_features['year'] = df_features[DATE_COL].dt.year
         
         # Logging
@@ -188,10 +189,16 @@ class FeatureEngineer:
         logger.substep("Feature Selection - RFE")
         
         # TODO Initialize RFE with LinearRegression as the estimator
+        selector_rfe = RFE(
+            estimator=LinearRegression(),
+            n_features_to_select=rfe_features
+        )
 
         # TODO Fit RFE and transform features
+        selector_rfe.fit(X, y)
 
         # TODO Get selected features and their rankings
+        selected_features_rfe = X.columns[selector_rfe.support_]
 
         # Logging
         logger.info(f"Top {rfe_features} features selected by RFE:", LogLevel.NORMAL)
