@@ -58,11 +58,11 @@ N_FEATURES_RFE = 15
 # =============================================================================
 
 # Available model types
-MODEL_TYPES = ["linear"]
+# MODEL_TYPES = ["linear"]
 
 # TODO Add XGBoost and LightGBM support (Workshop 3)
 # Available model types
-MODEL_TYPES = ["linear", "xgboost", "lightgbm"]
+MODEL_TYPES = ["linear", "xgboost", "lightgbm", ]
 
 # Default hyperparameter grids for optimization
 DEFAULT_PARAM_GRIDS = {
