@@ -54,6 +54,9 @@ def run_pipeline(args):
     try:
         # Pipeline header with configuration
         logger.header("AIR QUALITY ML PIPELINE")
+    except Exception as e:
+        logger.error(f"An error occurred: {e}")
+        raise
         with logger.indent():
             logger.info(f"Model: {args.model}")
             logger.info(f"Features: {args.n_features}")
@@ -115,6 +118,7 @@ def run_pipeline(args):
         if not args.optimize:
             with logger.timer("Cross-validation"):
                 # TODO Standard cross-validation using Evaluator
+                pass  # Placeholder to fix indentation error
         # TODO Add hyperparameter optimization logic (Workshop 3)
 
             # Get parameter grid for the model
