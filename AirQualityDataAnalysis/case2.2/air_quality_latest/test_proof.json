@@ -1,10 +1,10 @@
 {
-  "message": "{\"git_context\":{\"author_email\":\"spokharel95@gmail.com\",\"author_name\":\"gr8sushant\",\"commit_hash\":\"45223d2c42cabdea20b2b6dfbe5d06714b77e62e\"},\"test_summary\":{\"execution_time\":0.94,\"passed_tests\":0,\"success_rate\":0.0,\"total_tests\":1},\"timestamp\":\"2025-10-17T12:08:06.178092\",\"version\":\"1.0\"}",
-  "message_hash": "ujrjpqn6GfWf+EYD2aDrF2Tg/lBzYd18++zvOgyAp98=",
+  "message": "{\"git_context\":{\"author_email\":\"spokharel95@gmail.com\",\"author_name\":\"gr8sushant\",\"commit_hash\":\"a865a80e54cdabaa20c21684daf886f1e3d5d983\"},\"test_summary\":{\"execution_time\":1.73,\"passed_tests\":1,\"success_rate\":25.0,\"total_tests\":4},\"timestamp\":\"2025-10-17T14:23:01.859301\",\"version\":\"1.0\"}",
+  "message_hash": "3+92m0PLywWszJVm9/1UsYqbPSYTcDcHmJ0WwMUxl8Q=",
   "test_results": {
     "execution_metadata": {
-      "timestamp": "2025-10-17T12:08:06.166789",
-      "execution_time_seconds": 0.94,
+      "timestamp": "2025-10-17T14:23:01.838608",
+      "execution_time_seconds": 1.73,
       "runner_version": "Enhanced Test Runner v2.0",
       "environment": {
         "python_version": "3.12.2 | packaged by conda-forge | (main, Feb 16 2024, 20:54:21) [Clang 16.0.6 ]",
@@ -13,29 +13,47 @@
       }
     },
     "test_summary": {
-      "total_tests": 1,
-      "passed_tests": 0,
-      "failed_tests": 1,
-      "success_rate": 0.0,
+      "total_tests": 4,
+      "passed_tests": 1,
+      "failed_tests": 3,
+      "success_rate": 25.0,
       "test_modules": [
-        "model_trainer"
+        "evaluator",
+        "model_trainer",
+        "feature_engineer",
+        "data_processor"
       ]
     },
     "detailed_results": {
-      "model_trainer": false
+      "evaluator": false,
+      "model_trainer": false,
+      "feature_engineer": false,
+      "data_processor": true
     },
     "module_breakdown": {
+      "evaluator": {
+        "passed": false,
+        "status": "FAIL"
+      },
       "model_trainer": {
         "passed": false,
         "status": "FAIL"
+      },
+      "feature_engineer": {
+        "passed": false,
+        "status": "FAIL"
+      },
+      "data_processor": {
+        "passed": true,
+        "status": "PASS"
       }
     }
   },
   "git_info": {
-    "commit_hash": "45223d2c42cabdea20b2b6dfbe5d06714b77e62e",
+    "commit_hash": "a865a80e54cdabaa20c21684daf886f1e3d5d983",
     "author_name": "gr8sushant",
     "author_email": "spokharel95@gmail.com"
   },
-  "timestamp": "2025-10-17T12:08:06.178092",
+  "timestamp": "2025-10-17T14:23:01.859301",
   "signature_placeholder": "INSTRUCTOR_SIGNATURE_REQUIRED"
 }
