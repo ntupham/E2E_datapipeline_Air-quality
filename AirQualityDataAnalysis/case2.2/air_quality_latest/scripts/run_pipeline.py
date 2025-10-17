@@ -61,7 +61,7 @@ def run_pipeline(args):
             logger.info(f"MLflow Run ID: {mlflow.run_id}")
         
         # Set tags for Dataset and Model columns in MLflow UI
-        with mlflow.start_run(run_name=run_name) as run:
+        # with mlflow.start_run(run_name=run_name) as run: #commented to fix already-active run error
 
             # Dataset tags (for Dataset column)
             mlflow.set_tag("dataset", "Air Quality UCI")
