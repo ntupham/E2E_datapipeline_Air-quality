@@ -1,4 +1,4 @@
-![Task 2.2 results](/2.2_screenshot.png)
+![Task 2.2 results](2.2_screenshot.png)
 
 # Air Quality ML Pipeline
 
