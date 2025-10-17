@@ -109,6 +109,9 @@ class DataProcessor:
         test = test_df.copy()
         
         # TODO Process both datasets city by city
+        cities = train[CITY_COL].unique()
+        for city in cities:
+            logger.info(f"Processing city: {city}")
         # Process training data for this city
         train_city = train[train[CITY_COL] == city].copy()
         train_city = self.forward_back_fill(train_city, train_city.columns.difference([CITY_COL, DATE_COL]), CITY_COL, DATE_COL)
