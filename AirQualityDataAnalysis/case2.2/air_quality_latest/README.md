@@ -1,3 +1,5 @@
+![Task 2.2 results](/2.2_screenshot.png)
+
 # Air Quality ML Pipeline
 
 A machine learning pipeline for air quality prediction using time-series data with geographic features.
