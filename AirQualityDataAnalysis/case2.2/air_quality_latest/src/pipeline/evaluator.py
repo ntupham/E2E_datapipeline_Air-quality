@@ -244,7 +244,7 @@ class Evaluator:
             estimator=model,
             param_grid=param_grid,
             scoring='neg_root_mean_squared_error',
-            cv=cv,
+            cv=GroupKFold(n_splits=4), # updated according to tutorial guide
             n_jobs=-1,
             verbose=1
         )
@@ -254,7 +254,7 @@ class Evaluator:
         # Extract results (GridSearchCV returns negative RMSE, convert to positive)
         best_model = grid_search.best_estimator_
         best_params = grid_search.best_params_
-        best_score = -grid_search.best_score_
+        best_score = -grid_search.best_score_ #for getting positive RMSE
         
         # Logging
         logger.success(f"Best RMSE: {best_score:.3f}")

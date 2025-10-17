@@ -101,9 +101,16 @@ def run_pipeline(args):
             train_data, test_data = processor.load_and_preprocess()
 
         # TODO Add MLflow dataset logging (Workshop 4)
+        with logger.indent():
             # Log dataset inline (no separate function)
+            logger.data_info(f"Train data shape: {train_data.shape}")
+            logger.data_info(f"Test data shape: {test_data.shape}")
             
             # Log dataset metrics
+            mlflow.log_metric("train_rows", train_data.shape[0])
+            mlflow.log_metric("train_columns", train_data.shape[1])
+            mlflow.log_metric("test_rows", test_data.shape[0])
+            mlflow.log_metric("test_columns", test_data.shape[1])
 
         # Step 2: Feature Engineering
         logger.step("Feature Engineering", 2)
@@ -126,6 +133,9 @@ def run_pipeline(args):
         logger.feature_info(f"Selected {len(selected_features)} features")
 
         # TODO Add MLflow feature selection logging (Workshop 4)
+        with logger.indent():
+            mlflow.log_param("selected_features_count", len(selected_features))
+            mlflow.log_param("feature_selection_method", args.method)
             # Note: engineer.select_best_features() already logs MLflow parameters
             # We just log additional pipeline-specific info with different parameter names
 
@@ -136,25 +146,56 @@ def run_pipeline(args):
         evaluator = Evaluator()
 
         # TODO Create model for cross-validation
-
+        model = trainer.create_model(args.model)
         # TODO Prepare data X, y, and groups for cross-validation
+        X = train_features[selected_features]
+        y = train_data['pm2_5']
+        groups = train_data['city']  # Example grouping by city
+        cv_results = {}
 
         if not args.optimize:
             with logger.timer("Cross-validation"):
                 # TODO Standard cross-validation using Evaluator
-                pass  # Placeholder to fix indentation error
+                cv_results = evaluator.cross_validate(
+                    model, X, y, groups=groups
+                )
+        else:
+            with logger.timer("Hyperparameter optimization with cross-validation"):
+                
+            
         # TODO Add hyperparameter optimization logic (Workshop 3)
 
             # Get parameter grid for the model
-            # If no grid is defined, use default parameters
-            # If grid is defined, perform optimization        
-                # Perform hyperparameter optimization
-
+                param_grid = parameter_grids.get(args.model, {})
+                # If no grid is defined, use default parameters
+                if not param_grid:
+                    logger.warning(f"No parameter grid defined for model '{args.model}'. Using default parameters.")
+                    # Perform standard cross-validation without optimization
+                    cv_results = evaluator.cross_validate(
+                        model, X, y, groups=groups
+                    )
+                else:
+                        # If grid is defined, perform optimization        
+                    logger.info(f"Performing hyperparameter optimization for model '{args.model}'")
+                    # Perform hyperparameter optimization
+                    best_model, cv_results = evaluator.hyperparameter_optimization(
+                        model, X, y, param_grid, groups=groups
+                    )
+                    
                     # Add MLflow hyperparameter optimization logging (Workshop 4)
-
+                    with logger.indent():
+                        # Log best hyperparameters
+                        for param_name, param_value in best_model.get_params().items():
+                            mlflow.log_param(f"best_{param_name}", param_value)
+                        logger.info(f"Best hyperparameters logged to MLflow")
+                    
                     # Use optimized model for final evaluation
-
+                    model = best_model
+                    
                     # Quick evaluation to get full cv_results format
+                    cv_results = evaluator.cross_validate(
+                        model, X, y, groups=groups
+                    )
 
         # Extract results for compatibility
         mean_rmse = cv_results['rmse_mean']
@@ -163,22 +204,43 @@ def run_pipeline(args):
         std_r2 = cv_results['r2_std']
 
         # TODO Add MLflow model and results logging (Workshop 4)
+        with logger.indent():
             # Log cross-validation results
+            mlflow.log_metric("cv_rmse_mean", mean_rmse)
+            mlflow.log_metric("cv_rmse_std", std_rmse)
+            mlflow.log_metric("cv_r2_mean", mean_r2)
+            mlflow.log_metric("cv_r2_std", std_r2)
             
             # Log the trained model (for Model column)
+            logger.info("Cross-validation results logged to MLflow")
+            if args.mlflow:
+                with logger.timer("Logging model to MLflow"):
                     # Step 1: Prepare clean data for MLflow (avoid warnings)
+                    clean_X = X[selected_features].dropna().astype(np.float64)
                     # Remove rows with missing values and convert to float64
+                    clean_y = y.loc[clean_X.index].astype(np.float64)
 
                     # Step 2: Create MLflow model signature using clean data
+                    from mlflow.models import infer_signature
+                    signature = infer_signature(clean_X, clean_y)
                     # The signature describes input/output format for the model
 
                     # Step 3: Create descriptive model name (appears in Model column)
+                    model_name = f"{args.model}_features{args.n_features}_{args.method}"
 
                     # Step 4: Prepare input example for MLflow documentation
+                    input_example = clean_X.head(5)
                     # This shows users what kind of data the model expects
                     
                     # Log model to MLflow
-                    
+                    mlflow.sklearn.log_model(
+                        sk_model=model,
+                        artifact_path="model",
+                        signature=signature,
+                        input_example=input_example,
+                        registered_model_name=model_name
+                    )
+                    logger.info(f"Model logged to MLflow with name '{model_name}'")
                     # Register model in MLflow Model Registry
                             
                 
@@ -233,8 +295,6 @@ def run_pipeline(args):
         logger.results_summary(summary)
 
         # TODO Add MLflow final results logging (Workshop 4)
-
-
         logger.pipeline_complete(end_time - start_time)
 
         return {
