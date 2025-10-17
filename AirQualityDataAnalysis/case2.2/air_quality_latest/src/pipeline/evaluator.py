@@ -112,21 +112,19 @@ class Evaluator:
             values = [fold[metric] for fold in fold_results]
             cv_results[f'{metric}_mean'] = np.mean(values)
             cv_results[f'{metric}_std'] = np.std(values)
-        
-        # TODO Add MLflow cross-validation metrics logging (Workshop 4)       
+            
+            # TODO Add MLflow cross-validation metrics logging (Workshop 4)       
             # Log cross-validation results (metrics only - must be numeric)
-
             mlflow.log_metric(f'cv_{metric}_mean', cv_results[f'{metric}_mean'])
             mlflow.log_metric(f'cv_{metric}_std', cv_results[f'{metric}_std'])
-                    
-            # Add additional CV metadata (metrics only - must be numeric)
-            mlflow.log_param('cv_n_splits', N_SPLITS)
-            mlflow.log_param('cv_strategy', 'GroupKFold' if groups is not None else 'KFold')
+        
+        # Add CV metadata (must be logged outside the metric loop)
+        strategy = 'GroupKFold' if groups is not None else 'KFold'
+        
+        # Log parameters ONCE
+        mlflow.log_param('cv_n_splits', N_SPLITS)
+        mlflow.log_param('cv_strategy', strategy) # <-- Logged only ONCE now
             
-            # Log strategy as parameter (strings allowed in parameters)
-            strategy = 'GroupKFold' if groups is not None else 'KFold'
-            mlflow.log_param('cv_strategy', strategy)
-
         # Logging
         if logger.level >= LogLevel.NORMAL:
             print(f"  Average: RMSE={cv_results['rmse_mean']:.3f}±{cv_results['rmse_std']:.3f}")

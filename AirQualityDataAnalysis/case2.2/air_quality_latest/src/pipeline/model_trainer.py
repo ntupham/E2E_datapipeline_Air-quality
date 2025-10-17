@@ -59,6 +59,10 @@ class ModelTrainer:
         if model_type == 'linear':
             model = LinearRegression(**params)
         # TODO Add XGBoost and LightGBM model creation (Workshop 3)
+        elif model_type == 'xgboost':
+            model = XGBRegressor(random_state=RANDOM_STATE, **params)
+        elif model_type == 'lightgbm':
+            model = LGBMRegressor(random_state=RANDOM_STATE, **params)
         else:
             raise ValueError(f"Unknown model type: {model_type}. Available: {MODEL_TYPES}")
         
