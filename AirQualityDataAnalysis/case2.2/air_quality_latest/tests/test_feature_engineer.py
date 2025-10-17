@@ -23,7 +23,7 @@ class TestFeatureEngineer:
         
         # Extract temporal features
         df_with_temporal = engineer.extract_temporal_features(base_sample_data)
-        
+
         # Assertions
         assert isinstance(df_with_temporal, pd.DataFrame), "Should return DataFrame"
         assert df_with_temporal.shape[0] == base_sample_data.shape[0], "Row count should remain same"

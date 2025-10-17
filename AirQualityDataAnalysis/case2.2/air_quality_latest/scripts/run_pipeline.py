@@ -25,8 +25,20 @@ from utils.logger import get_logger, set_log_level, log_level_from_string, LogLe
 from utils.utils import format_time_elapsed
 
 # TODO Import parameter grids for optimization (Workshop 3)
+parameter_grids = {
+    'linear': {},
+    'random_forest': {
+        'n_estimators': [50, 100],
+        'max_depth': [None, 10, 20]
+    },
+    'svm': {
+        'C': [0.1, 1, 10],
+        'kernel': ['linear', 'rbf']
+    }
+}
 
 # TODO Import MLflow (Workshop 4)
+import mlflow
 
 
 def run_pipeline(args):
@@ -38,18 +50,30 @@ def run_pipeline(args):
 
     # TODO Add MLflow setup and run start (Workshop 4)
         # Configuration MLflow simple
+    mlflow.set_tracking_uri("file://" + os.path.abspath("mlruns"))
+    mlflow.set_experiment("Air Quality Prediction Pipeline")
         
         # Create descriptive run name
-        
+    run_name = f"{args.model}_features{args.n_features}_{args.method}"
+    with mlflow.start_run(run_name=run_name) as run:
+        mlflow.run_id = run.info.run_id
+        with logger.indent():
+            logger.info(f"MLflow Run ID: {mlflow.run_id}")
         
         # Set tags for Dataset and Model columns in MLflow UI
+        with mlflow.start_run(run_name=run_name) as run:
+
             # Dataset tags (for Dataset column)
-            
+            mlflow.set_tag("dataset", "Air Quality UCI")
             # Model tags (for Model column)
-            
+            mlflow.set_tag("model_type", args.model)
             # Pipeline tags
-        
+            mlflow.set_tag("feature_selection_method", args.method)
         # Log pipeline configuration parameters
+        mlflow.log_param("model_type", args.model)
+        mlflow.log_param("n_features", args.n_features)
+        mlflow.log_param("feature_selection_method", args.method)
+        
     
     try:
         # Pipeline header with configuration

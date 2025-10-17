@@ -18,6 +18,7 @@ from utils.config import (
 from utils.logger import get_logger, LogLevel
 
 # TODO Import MLflow (Workshop 4)
+import mlflow
 
 class FeatureEngineer:
     """
@@ -66,7 +67,8 @@ class FeatureEngineer:
         df_features['hour'] = df_features[DATE_COL].dt.hour
         df_features['day'] = df_features[DATE_COL].dt.day
         df_features['year'] = df_features[DATE_COL].dt.year
-        
+        df_features['quarter'] = df_features[DATE_COL].dt.quarter 
+        df_features['week'] = df_features[DATE_COL].dt.isocalendar().week.astype(int)     
         # Logging
         logger.success("Temporal features extracted")
 
@@ -126,15 +128,32 @@ class FeatureEngineer:
         
         # TODO Combine datasets to ensure consistent encoding across train/test
         # This prevents issues where test set has categories not seen in training
+        combined_df = pd.concat([train_df, test_df], axis=0).reset_index(drop=True)
 
         # TODO Initialize label encoder for consistent categorical-to-numerical conversion
+        if categorical_columns is None:
+            # Auto-detect categorical columns (object or category dtype)
+            categorical_columns = combined_df.select_dtypes(include=['object', 'category']).columns.tolist()
+
+        if 'date' in combined_df.columns:
+            categorical_columns.append('date')
 
         # TODO Identify categorical columns that need encoding
         # These are high-cardinality categories (many unique values)
+        high_cardinality_cols = [
+            col for col in categorical_columns
+            if combined_df[col].nunique() > 10  # Threshold for high cardinality
+        ]
 
         # TODO Apply label encoding: convert each unique category to a unique integer
+        for col in high_cardinality_cols:
+            le = LabelEncoder()
+            combined_df[col] = le.fit_transform(combined_df[col].astype(str))
+            self.label_encoders[col] = le
 
         # TODO Split back into separate train and test datasets
+        train_encoded = combined_df.iloc[:len(train_df)].reset_index(drop=True)
+        test_encoded = combined_df.iloc[len(train_df):].reset_index(drop=True)
         
         # Logging
         logger.success("Categorical encoding completed")
@@ -157,10 +176,19 @@ class FeatureEngineer:
         logger.substep("Feature Selection - SelectKBest")
         
         # TODO Initialize and fit the selector
+        selector_kbest = SelectKBest(score_func=f_regression, k=k)
+        selector_kbest.fit(X, y)
+        X_selected = selector_kbest.transform(X)        
 
         # TODO Get selected feature names and their scores
+        selected_features_kbest = X.columns[selector_kbest.get_support()]
+        selected_scores_kbest = selector_kbest.scores_[selector_kbest.get_support()]
 
         # TODO Create a summary DataFrame for selected features only
+        selected_df = pd.DataFrame({
+            'Feature': selected_features_kbest,
+            'Score': selected_scores_kbest
+        }).sort_values('Score', ascending=False)
 
         # Logging
         logger.info(f"Top {k} features selected by SelectKBest:", LogLevel.NORMAL)

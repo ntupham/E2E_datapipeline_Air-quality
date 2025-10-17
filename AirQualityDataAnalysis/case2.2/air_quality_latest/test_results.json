@@ -1,7 +1,7 @@
 {
   "execution_metadata": {
-    "timestamp": "2025-10-17T14:23:01.838608",
-    "execution_time_seconds": 1.73,
+    "timestamp": "2025-10-17T15:21:44.417402",
+    "execution_time_seconds": 2.8,
     "runner_version": "Enhanced Test Runner v2.0",
     "environment": {
       "python_version": "3.12.2 | packaged by conda-forge | (main, Feb 16 2024, 20:54:21) [Clang 16.0.6 ]",
@@ -11,9 +11,9 @@
   },
   "test_summary": {
     "total_tests": 4,
-    "passed_tests": 1,
-    "failed_tests": 3,
-    "success_rate": 25.0,
+    "passed_tests": 2,
+    "failed_tests": 2,
+    "success_rate": 50.0,
     "test_modules": [
       "evaluator",
       "model_trainer",
@@ -24,7 +24,7 @@
   "detailed_results": {
     "evaluator": false,
     "model_trainer": false,
-    "feature_engineer": false,
+    "feature_engineer": true,
     "data_processor": true
   },
   "module_breakdown": {
@@ -37,8 +37,8 @@
       "status": "FAIL"
     },
     "feature_engineer": {
-      "passed": false,
-      "status": "FAIL"
+      "passed": true,
+      "status": "PASS"
     },
     "data_processor": {
       "passed": true,

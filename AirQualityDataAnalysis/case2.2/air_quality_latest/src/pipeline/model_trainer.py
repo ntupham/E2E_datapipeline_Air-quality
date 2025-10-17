@@ -11,8 +11,14 @@ import joblib
 from sklearn.linear_model import LinearRegression, Ridge, Lasso
 
 # TODO Import additional models (Workshop 3)
+import xgboost as xgb
+from xgboost import XGBClassifier, XGBRegressor
+
+import lightgbm as lgb
+from lightgbm import LGBMClassifier, LGBMRegressor
 
 # TODO Import MLflow (Workshop 4)
+import mlflow
 
 from utils.config import MODEL_TYPES, RANDOM_STATE, TARGET_COL, CITY_COL
 from .evaluator import Evaluator

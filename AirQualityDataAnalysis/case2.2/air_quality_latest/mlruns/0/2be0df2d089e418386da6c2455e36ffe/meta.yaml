@@ -1,0 +1,14 @@
+artifact_uri: file:///Users/sushantpokharel/Desktop/Deuxieme%20Sem/DS-Toolkit/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/air_quality_latest/mlruns/0/2be0df2d089e418386da6c2455e36ffe/artifacts
+end_time: 1760707178109
+entry_point_name: ''
+experiment_id: '0'
+lifecycle_stage: active
+run_id: 2be0df2d089e418386da6c2455e36ffe
+run_name: bemused-bee-607
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1760707176853
+status: 3
+tags: []
+user_id: sushantpokharel
