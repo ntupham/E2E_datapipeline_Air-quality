@@ -1,10 +1,10 @@
 {
-  "message": "{\"git_context\":{\"author_email\":\"spokharel95@gmail.com\",\"author_name\":\"gr8sushant\",\"commit_hash\":\"5abd2c6d7a08426f81662c79c9bad0e1dc1e37c2\"},\"test_summary\":{\"execution_time\":3.4,\"passed_tests\":3,\"success_rate\":75.0,\"total_tests\":4},\"timestamp\":\"2025-10-17T15:33:51.257258\",\"version\":\"1.0\"}",
-  "message_hash": "QgbEyjFLFofplB+dEyci9wuKrNABlXMsKsnv9Ilviig=",
+  "message": "{\"git_context\":{\"author_email\":\"spokharel95@gmail.com\",\"author_name\":\"gr8sushant\",\"commit_hash\":\"4c3adaf37bba68ca56d906c9e73d26249b1abaf2\"},\"test_summary\":{\"execution_time\":2.58,\"passed_tests\":4,\"success_rate\":100.0,\"total_tests\":4},\"timestamp\":\"2025-10-17T15:51:29.734578\",\"version\":\"1.0\"}",
+  "message_hash": "0TrhUaecZtoLKOh6IIudm4499yCcDUwsFV+mpacKRCs=",
   "test_results": {
     "execution_metadata": {
-      "timestamp": "2025-10-17T15:33:51.251462",
-      "execution_time_seconds": 3.4,
+      "timestamp": "2025-10-17T15:51:29.731690",
+      "execution_time_seconds": 2.58,
       "runner_version": "Enhanced Test Runner v2.0",
       "environment": {
         "python_version": "3.12.2 | packaged by conda-forge | (main, Feb 16 2024, 20:54:21) [Clang 16.0.6 ]",
@@ -14,9 +14,9 @@
     },
     "test_summary": {
       "total_tests": 4,
-      "passed_tests": 3,
-      "failed_tests": 1,
-      "success_rate": 75.0,
+      "passed_tests": 4,
+      "failed_tests": 0,
+      "success_rate": 100.0,
       "test_modules": [
         "evaluator",
         "model_trainer",
@@ -25,15 +25,15 @@
       ]
     },
     "detailed_results": {
-      "evaluator": false,
+      "evaluator": true,
       "model_trainer": true,
       "feature_engineer": true,
       "data_processor": true
     },
     "module_breakdown": {
       "evaluator": {
-        "passed": false,
-        "status": "FAIL"
+        "passed": true,
+        "status": "PASS"
       },
       "model_trainer": {
         "passed": true,
@@ -50,10 +50,10 @@
     }
   },
   "git_info": {
-    "commit_hash": "5abd2c6d7a08426f81662c79c9bad0e1dc1e37c2",
+    "commit_hash": "4c3adaf37bba68ca56d906c9e73d26249b1abaf2",
     "author_name": "gr8sushant",
     "author_email": "spokharel95@gmail.com"
   },
-  "timestamp": "2025-10-17T15:33:51.257258",
+  "timestamp": "2025-10-17T15:51:29.734578",
   "signature_placeholder": "INSTRUCTOR_SIGNATURE_REQUIRED"
 }
