@@ -1,0 +1,14 @@
+artifact_uri: file:///Users/sushantpokharel/Desktop/Deuxieme%20Sem/DS-Toolkit/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/air_quality_latest/mlruns/0/eeb0a5f701f947bca4ecdeb896f22e12/artifacts
+end_time: 1760709088624
+entry_point_name: ''
+experiment_id: '0'
+lifecycle_stage: active
+run_id: eeb0a5f701f947bca4ecdeb896f22e12
+run_name: 'CV: KFold'
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1760709088611
+status: 3
+tags: []
+user_id: sushantpokharel
