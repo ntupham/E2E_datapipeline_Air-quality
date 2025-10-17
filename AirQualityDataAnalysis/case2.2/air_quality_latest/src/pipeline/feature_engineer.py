@@ -50,6 +50,9 @@ class FeatureEngineer:
         """
         logger = get_logger()
         logger.substep("Extracting Temporal Features")
+
+        if DATE_COL not in df.columns:
+            raise ValueError(f"Date column '{DATE_COL}' not found in the DataFrame")
         
         # TODO Copy the DataFrame into df_features to avoid modifying the original
         df_features = df.copy()
@@ -59,6 +62,9 @@ class FeatureEngineer:
 
         # TODO Extract basic temporal components that affect air quality
         df_features['month'] = df_features[DATE_COL].dt.month
+        df_features['dayofweek'] = df_features[DATE_COL].dt.dayofweek
+        df_features['hour'] = df_features[DATE_COL].dt.hour
+        df_features['year'] = df_features[DATE_COL].dt.year
         
         # Logging
         logger.success("Temporal features extracted")
