@@ -40,7 +40,8 @@ class DataProcessor:
         logger.substep("Loading Data")
         
         # TODO Load training and test data using DATA_PATH and file names defined in config
-        
+        self.train_data = pd.read_csv(f"{DATA_PATH}/{TRAIN_FILE}")
+        self.test_data = pd.read_csv(f"{DATA_PATH}/{TEST_FILE}")
         
         # Logging
         with logger.indent():
@@ -69,8 +70,11 @@ class DataProcessor:
         logger.info("Forward-Backward Fill")
         
         # TODO Sort by group and date to ensure proper temporal order
+        df = df.sort_values(by=[group_col, date_col])
 
         # TODO Apply forward fill then backward fill for each col within each group
+        for col in cols:
+            df[col] = df.groupby(group_col)[col].apply(lambda x: x.ffill().bfill())
 
         return df
     
@@ -90,22 +94,33 @@ class DataProcessor:
         """
         logger = get_logger()
         logger.substep("Handling Missing Values")
-        
+
         # TODO Check initial missing values
-        
+        initial_missing_train = train_df.isnull().sum().sum()
+        initial_missing_test = test_df.isnull().sum().sum()
+
         # Logging
         with logger.indent():
             logger.info(f"Initial missing values - Train: {initial_missing_train}, Test: {initial_missing_test}")
         
         # TODO Make copies to avoid modifying originals
+        train = train_df.copy()
+        test = test_df.copy()
         
         # TODO Process both datasets city by city
-            # Process training data for this city
+        for city in train[CITY_COL].unique():
+            city_train = train[train[CITY_COL] == city]
+            city_test = test[test[CITY_COL] == city]
 
+            # Process training data for this city
+            city_train = self.forward_back_fill(city_train, cols=NUMERIC_COLS, group_col=CITY_COL, date_col=DATE_COL)
             # Process test data for this city
+            city_test = self.forward_back_fill(city_test, cols=NUMERIC_COLS, group_col=CITY_COL, date_col=DATE_COL)
         
         # TODO Check remaining missing values
-        
+        final_missing_train = train.isnull().sum().sum()
+        final_missing_test = test.isnull().sum().sum()
+
         # Logging
         with logger.indent():
             logger.info(f"Remaining missing values - Train: {final_missing_train}, Test: {final_missing_test}")
@@ -135,6 +150,8 @@ class DataProcessor:
         logger.substep("Dropping High Missing Columns")
         
         # TODO Find columns to drop based on training data
+        threshold = MISSING_THRESHOLD
+        drop_cols = train_df.isnull().mean()[train_df.isnull().mean() > threshold].index.tolist()
 
         if len(drop_cols) > 0:
             # Logging
@@ -145,9 +162,13 @@ class DataProcessor:
                     logger.info(f"  - {col}: {missing_pct:.1f}% missing")
 
             # TODO Drop from both datasets
-            
+            train = train_df.drop(columns=drop_cols)
+            test = test_df.drop(columns=drop_cols)
+
         else:
             # TODO Copy original data if no columns to drop in order to maintain consistency with drop logic
+            train = train_df.copy()
+            test = test_df.copy()
 
             # Logging
             logger.success("No columns exceed missing data threshold")
@@ -179,8 +200,10 @@ class DataProcessor:
             raise ValueError(f"City column '{CITY_COL}' not found in data")
         
         # TODO Copy the DataFrame to avoid modifying the original
+        df_with_folds = df.copy()
         
         # TODO Create city-based folds using GroupKFold and N_SPLITS configured in utils/config.py
+        gkf = GroupKFold(n_splits=N_SPLITS)
 
         # The 'groups' parameter tells GroupKFold which samples belong to the same group defined in CITY_COL
         for fold, (train_idx, val_idx) in enumerate(gkf.split(df_with_folds, groups=df_with_folds[CITY_COL]), 1):
@@ -252,4 +275,3 @@ class DataProcessor:
         """
         self.load_data()
         return self.preprocess_data(**preprocessing_kwargs)
-
