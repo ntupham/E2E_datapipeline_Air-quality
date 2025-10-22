@@ -2,9 +2,10 @@
 
 import os
 import pandas as pd
+from sklearn.model_selection import GroupKFold
 from src.utils.config import DATA_PATH, TRAIN_DATA, TEST_DATA 
 from src.utils.config import ID_COL, TARGET_COL, DATE_COL, CITY_COL, COUNTRY_COL, LATITUDE_COL, LONGITUDE_COL
-from src.utils.config import MISSING_THRESHOLD
+from src.utils.config import MISSING_THRESHOLD, N_SPLITS
 
 class DataProcessor:
     """
@@ -184,3 +185,21 @@ class DataProcessor:
         pandas.DataFrame
             DataFrame with 'folds' column added
         """
+
+        # Create city-based folds using GroupKFold
+        gkf = GroupKFold(n_splits=N_SPLITS)
+
+        # Create a 'fold' column to save the result
+        df['fold'] = -1
+
+        # Get cities used for fold creation
+        X = df.drop(TARGET_COL, axis = 1)   # features
+        y = df[TARGET_COL]  # targer
+        groups = df[CITY_COL]
+
+        # Fold creation
+        for fold, (train_idx, val_idx) in enumerate(gkf.split(X, y, groups)):
+            df.loc[val_idx, 'fold'] = fold
+
+        print("Creating Geographic Folds COMPLETED")
+        return df

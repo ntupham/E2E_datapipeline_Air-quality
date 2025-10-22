@@ -13,7 +13,7 @@ sys.path.insert(0, project_root)
 # 2. Import DataProcessor from src/pipeline/data_processor
 from src.pipeline.data_processor import DataProcessor
 from src.utils.config import TARGET_COL, CITY_COL, DATE_COL
-from src.utils.config import MISSING_THRESHOLD
+from src.utils.config import MISSING_THRESHOLD, N_SPLITS
 
 class Test_Runner:
     def __init__(self):
@@ -157,6 +157,42 @@ class Test_Runner:
             import traceback
             traceback.print_exc()
 
+    def test_create_geographic_fold(self):
+        """
+        Testing create_geographic_fold method
+        """
+        try:
+            # 1. SETUP
+            assert self.train_df is not None, "Training Data has not been loaded."
+
+            # 2. EXECUTION
+            folder_df = self.processor.create_geographic_folds(self.train_df.copy())
+
+            # 3. VERIFICATION
+            print("Checking result ...")
+
+            # 3.1. 'fold' column created
+            assert 'fold' in folder_df.columns, "Column 'fold' is not created"
+
+            # 3.2. Not missing any rows
+            assert (folder_df['fold'] == -1).sum() == 0, "At least 1 missing row"
+
+            # 3.3. Exact fold number
+            fold_count = folder_df['fold'].nunique()
+            assert fold_count == N_SPLITS, f"The number of folds in reality ({fold_count}) is not matched with {N_SPLITS})"
+
+            # 3.4. Ensure each fold just contains 1 specific city
+            city_fold_counts = folder_df.groupby(CITY_COL)['fold'].nunique()
+            assert (city_fold_counts == 1).all(), "Logic error: 1 city is splitted for at least 2 folds"
+
+            print("TEST SUCESSFULL: create_geographic_fold() works well.")
+
+        
+        except Exception as e:
+            print(f"TEST FAILED: Errors occured - {e}")
+            import traceback
+            traceback.print_exc()
+
 
 def main():
     """
@@ -173,6 +209,7 @@ def main():
         tester.test_forward_back_fill()
         tester.test_handle_missing_values()
         tester.test_handle_missing_values()
+        tester.test_create_geographic_fold()
 
     else:
         print(f"No test cases found for the module: '{args.module}'")
