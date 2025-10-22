@@ -28,3 +28,13 @@ CITY_COL = "city"
 COUNTRY_COL = "country"
 LATITUDE_COL = "site_latitude"
 LONGITUDE_COL = "site_longitude"
+
+# =============================================================================
+# PREPROCESSING CONFIGURATION
+# =============================================================================
+
+# Missing data threshold (drop columns with more than X% missing)
+MISSING_THRESHOLD = 0.7
+
+# Cross-validation splits
+N_SPLITS = 4

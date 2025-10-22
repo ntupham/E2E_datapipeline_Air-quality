@@ -2,11 +2,13 @@
 
 import os
 import pandas as pd
-from src.utils.config import DATA_PATH, TRAIN_DATA, TEST_DATA, ID_COL, TARGET_COL, DATE_COL, CITY_COL, COUNTRY_COL, LATITUDE_COL, LONGITUDE_COL
+from src.utils.config import DATA_PATH, TRAIN_DATA, TEST_DATA 
+from src.utils.config import ID_COL, TARGET_COL, DATE_COL, CITY_COL, COUNTRY_COL, LATITUDE_COL, LONGITUDE_COL
+from src.utils.config import MISSING_THRESHOLD
 
 class DataProcessor:
     """
-    This part handles loading, cleaning, and preprocessing of air quality data...
+    This part handles loading, cleaning, and preprocessing of air quality data
     """
     def __init__(self):
         """Initialize the data processor"""
@@ -31,7 +33,7 @@ class DataProcessor:
             self.test_data = pd.read_csv(test_path)
 
             # Loaded successfully
-            print("Data loaded successfully.")
+            print("Data loaded COMPLETED.")
             return self.train_data, self.test_data
             
         except FileNotFoundError as e:
@@ -69,7 +71,7 @@ class DataProcessor:
         # group by group_col and implement ffill() and bfill()
         df_sorted[cols] = df_sorted.groupby(group_col)[cols].ffill().bfill()
 
-        print("Filling missing values: FINISHED")
+        print("Filling missing values COMPLETED")
 
         return df_sorted
     
@@ -119,3 +121,66 @@ class DataProcessor:
         
         print("Handling missing values COMPLETED")
         return train_processed, test_processed
+    
+    def drop_high_missing_columns(self, train_df, test_df):
+        """
+        Drop columns with more than MISSING_THRESHOLD proportion of missing data.
+        
+        Analyzes missing data patterns in training set and applies the same
+        column drops to both training and test sets to maintain consistency.
+        
+        Parameters
+        ----------
+        train_df : pandas.DataFrame
+            Training dataset to analyze for missing data patterns
+        test_df : pandas.DataFrame
+            Test dataset to apply same column drops
+        
+        Returns
+        -------
+        tuple
+            Tuple of (train_cleaned, test_cleaned) DataFrames with high-missing columns removed
+        """
+
+        print("\n Starting to Drop High Missing Columns")
+        
+        # Calculate missing ration
+        missing_ratios = train_df.isnull().sum() / len(train_df)
+        
+        # Choose column with missing ratio > MISSING_THRESHOLD (70%)
+        cols_to_drop = missing_ratios[missing_ratios > MISSING_THRESHOLD].index.tolist()
+        
+        if cols_to_drop:
+            print(f"These following columns will be dropped (mission ratio > {MISSING_THRESHOLD*100}%): {cols_to_drop}")
+            
+            # Removing these columns in both datasets
+            train_cleaned = train_df.drop(columns=cols_to_drop)
+            test_cleaned = test_df.drop(columns=cols_to_drop)
+            
+            print(f"Number of columns in training dataset: {train_df.shape[1]} -> {train_cleaned.shape[1]}")
+            print(f"Number of columns in testing dataset: {test_df.shape[1]} -> {test_cleaned.shape[1]}")
+        else:
+            print("No column misses data reaching out the ratio.")
+            train_cleaned = train_df.copy()
+            test_cleaned = test_df.copy()
+            
+        print("Dropping High Missing Columns COMPLETED")
+        return train_cleaned, test_cleaned
+    
+    def create_geographic_folds(self, df):
+        """
+        Create cross-validation folds based on geographic grouping.
+        
+        Generate cross-validation folds that ensure complete cities are either 
+        in training or validation, never both, to prevent data leakage.
+        
+        Parameters
+        ----------
+        df : pandas.DataFrame
+            DataFrame containing data with geographic grouping column
+        
+        Returns
+        -------
+        pandas.DataFrame
+            DataFrame with 'folds' column added
+        """

@@ -13,6 +13,7 @@ sys.path.insert(0, project_root)
 # 2. Import DataProcessor from src/pipeline/data_processor
 from src.pipeline.data_processor import DataProcessor
 from src.utils.config import TARGET_COL, CITY_COL, DATE_COL
+from src.utils.config import MISSING_THRESHOLD
 
 class Test_Runner:
     def __init__(self):
@@ -47,7 +48,7 @@ class Test_Runner:
 
     def test_forward_back_fill(self):
         """Testing for forward_back_fill."""
-        print("\n Checking forward_back_fill()")
+        print("\n Starting to test forward_back_fill()")
         try:
             # Prerequisite: The data must be loaded in advance
             assert self.train_df is not None, "Data has not been loaded. You need to run test_data_loader() first."
@@ -82,7 +83,7 @@ class Test_Runner:
         """Testing for handle_missing_values."""
         print("\n Starting to test: handle_missing_values()")
         try:
-            # Prerequisite: The data must be loaded in advance
+            # Prerequisite: The data must be loaded
             assert self.train_df is not None, "Training Data has not been loaded."
             assert self.test_df is not None, "Testing Data has not been loaded."
             
@@ -110,6 +111,53 @@ class Test_Runner:
             import traceback
             traceback.print_exc()
 
+    def test_drop_high_missing_columns(self):
+        """
+        Testing drop_high_missing_columns() method
+        """
+        print("\n Starting to test drop_high_missing_columns()")
+        try:
+            # Prerequisite: The data must be loaded
+            assert self.train_df is not None, "Training Data has not been loaded."
+            
+            # Calculate missing_ratios
+            missing_ratios = self.train_df.isnull().sum() / len(self.train_df)
+            expected_cols_to_drop = missing_ratios[missing_ratios > MISSING_THRESHOLD].index.tolist()
+            
+            print(f"Based on training dataset, expected dropped columns (threshold > {MISSING_THRESHOLD*100}%): {expected_cols_to_drop or 'No column'}")
+            
+            initial_train_cols = set(self.train_df.columns)
+            initial_test_cols = set(self.test_df.columns)
+
+            # 2. Testing method
+            cleaned_train, cleaned_test = self.processor.drop_high_missing_columns(
+                self.train_df.copy(), self.test_df.copy()
+            )
+            
+            # 3. VERIFICATION
+            print("Checking on processed DataFrame")
+            final_train_cols = set(cleaned_train.columns)
+            final_test_cols = set(cleaned_test.columns)
+
+            # dropped cols in training dataset
+            dropped_train_cols = initial_train_cols - final_train_cols
+            
+            # Comparing reality vs expectation
+            assert set(expected_cols_to_drop) == dropped_train_cols, "Removed columns don't matching with the expectation"
+            
+            # Ensure others related columns removed
+            expected_dropped_in_test = set(expected_cols_to_drop) - {TARGET_COL}
+            dropped_test_cols = initial_test_cols - final_test_cols
+            assert expected_dropped_in_test == dropped_test_cols, "Testing data does not match with training dtaaa"
+
+            print("TEST SUCESSFULL: drop_high_missing_columns() functions well on the loaded data.")
+
+        except Exception as e:
+            print(f"TEST FAILED: Errors occured - {e}")
+            import traceback
+            traceback.print_exc()
+
+
 def main():
     """
     The main function to read parameters from the command line and the corresponding test function.
@@ -123,6 +171,7 @@ def main():
 
         tester.test_data_loader()
         tester.test_forward_back_fill()
+        tester.test_handle_missing_values()
         tester.test_handle_missing_values()
 
     else:
