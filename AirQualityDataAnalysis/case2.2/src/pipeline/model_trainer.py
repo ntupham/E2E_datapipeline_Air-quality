@@ -11,6 +11,17 @@ import joblib
 from sklearn.linear_model import LinearRegression, Ridge, Lasso
 
 # TODO Import additional models (Workshop 3)
+try:
+    import xgboost as xgb
+    XGBOOST_AVAILABLE = True
+except ImportError:
+    XGBOOST_AVAILABLE = False
+
+try:
+    import lightgbm as lgb
+    LIGHTGBM_AVAILABLE = True
+except ImportError:
+    LIGHTGBM_AVAILABLE = False
 
 # TODO Import MLflow (Workshop 4)
 
@@ -46,16 +57,32 @@ class ModelTrainer:
         Returns:
             Initialized model instance
         """
-        if model_type not in MODEL_TYPES:
-            raise ValueError(f"Unknown model type: {model_type}. Available: {MODEL_TYPES}")
-        
-        # Create model instance based on model_type
         if model_type == 'linear':
             model = LinearRegression(**params)
+            
         # TODO Add XGBoost and LightGBM model creation (Workshop 3)
+        elif model_type == 'xgboost':
+            default_params = {
+                'random_state': RANDOM_STATE,
+                'n_estimators': 100,
+                'learning_rate': 0.1,
+                'max_depth': 6
+            }
+            default_params.update(params)
+            model = xgb.XGBRegressor(**default_params)
+        elif model_type == 'lightgbm':
+            default_params = {
+                'random_state': RANDOM_STATE,
+                'n_estimators': 100,
+                'learning_rate': 0.1,
+                'num_leaves': 31,
+                'verbose': -1
+            }
+            default_params.update(params)
+            model = lgb.LGBMRegressor(**default_params)
         else:
             raise ValueError(f"Unknown model type: {model_type}. Available: {MODEL_TYPES}")
-        
+
         return model
     
     def train_single_model(self, X, y, model_type='linear', **model_params):
@@ -75,12 +102,16 @@ class ModelTrainer:
         logger.substep(f"Training {model_type.title()} Model")
 
         # TODO Add MLflow parameter logging (Workshop 4)
+        model = self.create_model(model_type, **model_params)
         
         # TODO Train the model
+        model.fit(X, y)
         
         # TODO Store trained model
-        
+        self.trained_models[model_type] = model
+
         # TODO Calculate training score
+        train_score = model.score(X, y)
 
         # Logging
         with logger.indent():
@@ -105,7 +136,8 @@ class ModelTrainer:
         logger = get_logger()
         
         # TODO Make predictions using model
-        
+        predictions = model.predict(X)
+
         # Logging
         logger.success(f"Generated {len(predictions)} predictions")
         
