@@ -1,0 +1,59 @@
+{
+  "message": "{\"git_context\":{\"author_email\":\"juliette.faurie@imt-atlantique.net\",\"author_name\":\"Juliette Faurie\",\"commit_hash\":\"0b247e9920ef09ea72194151850cd12e90d320b2\"},\"test_summary\":{\"execution_time\":4.78,\"passed_tests\":0,\"success_rate\":0.0,\"total_tests\":4},\"timestamp\":\"2025-10-22T11:42:42.128477\",\"version\":\"1.0\"}",
+  "message_hash": "xgTvwu+dCxN8/NtuaEnoISbiHhU9ZLouiipTBb8FsMQ=",
+  "test_results": {
+    "execution_metadata": {
+      "timestamp": "2025-10-22T11:42:42.075926",
+      "execution_time_seconds": 4.78,
+      "runner_version": "Enhanced Test Runner v2.0",
+      "environment": {
+        "python_version": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "working_directory": "C:\\Users\\julie\\Documents\\IMT Atlantique 2A - Data Science\\Data Science Toolkit and Applications\\DS-Toolkit-025\\AirQualityDataAnalysis\\case2.2"
+      }
+    },
+    "test_summary": {
+      "total_tests": 4,
+      "passed_tests": 0,
+      "failed_tests": 4,
+      "success_rate": 0.0,
+      "test_modules": [
+        "data_processor",
+        "evaluator",
+        "feature_engineer",
+        "model_trainer"
+      ]
+    },
+    "detailed_results": {
+      "data_processor": false,
+      "evaluator": false,
+      "feature_engineer": false,
+      "model_trainer": false
+    },
+    "module_breakdown": {
+      "data_processor": {
+        "passed": false,
+        "status": "FAIL"
+      },
+      "evaluator": {
+        "passed": false,
+        "status": "FAIL"
+      },
+      "feature_engineer": {
+        "passed": false,
+        "status": "FAIL"
+      },
+      "model_trainer": {
+        "passed": false,
+        "status": "FAIL"
+      }
+    }
+  },
+  "git_info": {
+    "commit_hash": "0b247e9920ef09ea72194151850cd12e90d320b2",
+    "author_name": "Juliette Faurie",
+    "author_email": "juliette.faurie@imt-atlantique.net"
+  },
+  "timestamp": "2025-10-22T11:42:42.128477",
+  "signature_placeholder": "INSTRUCTOR_SIGNATURE_REQUIRED"
+}
