@@ -6,13 +6,10 @@ Handles time-series data with geographical groupings properly.
 """
 
 import pandas as pd
-import numpy as np
 from sklearn.model_selection import GroupKFold
 
-from utils.config import (
-    DATA_PATH, TRAIN_FILE, TEST_FILE, MISSING_THRESHOLD, 
-    N_SPLITS, TARGET_COL, CITY_COL, DATE_COL
-)
+from utils.config import DATA_PATH, TRAIN_FILE, TEST_FILE, MISSING_THRESHOLD
+from utils.config import N_SPLITS, TARGET_COL, CITY_COL, DATE_COL
 from utils.logger import get_logger
 
 
@@ -74,7 +71,7 @@ class DataProcessor:
 
         # TODO Apply forward fill then backward fill for each col within each group
         for col in cols:
-            df[col] = df.groupby(group_col)[col].apply(lambda x: x.ffill().bfill())
+            df[col] = df.groupby(group_col)[col].transform(lambda x: x.ffill().bfill())
 
         return df
     
@@ -95,28 +92,39 @@ class DataProcessor:
         logger = get_logger()
         logger.substep("Handling Missing Values")
 
+        logger.info(f"Train columns: {train_df.columns.tolist()}")
+        logger.info(f"Test columns: {test_df.columns.tolist()}")
+
         # TODO Check initial missing values
         initial_missing_train = train_df.isnull().sum().sum()
         initial_missing_test = test_df.isnull().sum().sum()
 
-        # Logging
-        with logger.indent():
-            logger.info(f"Initial missing values - Train: {initial_missing_train}, Test: {initial_missing_test}")
-        
         # TODO Make copies to avoid modifying originals
         train = train_df.copy()
         test = test_df.copy()
+
+        exclude_cols = [CITY_COL, DATE_COL]
+        
+        # Get numeric columns for train and test separately
+        train_numeric_cols = train.select_dtypes(include=['float64', 'int64']).columns.tolist()
+        train_numeric_cols = [col for col in train_numeric_cols if col not in exclude_cols]
+        
+        test_numeric_cols = test.select_dtypes(include=['float64', 'int64']).columns.tolist()
+        test_numeric_cols = [col for col in test_numeric_cols if col not in exclude_cols]
         
         # TODO Process both datasets city by city
         for city in train[CITY_COL].unique():
-            city_train = train[train[CITY_COL] == city]
-            city_test = test[test[CITY_COL] == city]
+            city_train = train[train[CITY_COL] == city].copy()
+            city_test = test[test[CITY_COL] == city].copy()
 
             # Process training data for this city
-            city_train = self.forward_back_fill(city_train, cols=NUMERIC_COLS, group_col=CITY_COL, date_col=DATE_COL)
+            city_train = self.forward_back_fill(city_train, cols=train_numeric_cols, group_col=CITY_COL, date_col=DATE_COL)
             # Process test data for this city
-            city_test = self.forward_back_fill(city_test, cols=NUMERIC_COLS, group_col=CITY_COL, date_col=DATE_COL)
-        
+            city_test = self.forward_back_fill(city_test, cols=test_numeric_cols, group_col=CITY_COL, date_col=DATE_COL)
+            
+            train.loc[train[CITY_COL] == city, train_numeric_cols] = city_train[train_numeric_cols].values
+            test.loc[test[CITY_COL] == city, test_numeric_cols] = city_test[test_numeric_cols].values
+
         # TODO Check remaining missing values
         final_missing_train = train.isnull().sum().sum()
         final_missing_test = test.isnull().sum().sum()

@@ -1,48 +1,30 @@
 {
   "execution_metadata": {
-    "timestamp": "2025-10-22T11:42:42.075926",
-    "execution_time_seconds": 4.78,
+    "timestamp": "2025-10-22T17:19:28.797027",
+    "execution_time_seconds": 16.55,
     "runner_version": "Enhanced Test Runner v2.0",
     "environment": {
-      "python_version": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
-      "platform": "Windows-11-10.0.26100-SP0",
-      "working_directory": "C:\\Users\\julie\\Documents\\IMT Atlantique 2A - Data Science\\Data Science Toolkit and Applications\\DS-Toolkit-025\\AirQualityDataAnalysis\\case2.2"
+      "python_version": "3.11.13 (main, Sep 18 2025, 19:46:39) [Clang 20.1.4 ]",
+      "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+      "working_directory": "/mnt/c/Users/julie/Documents/IMT Atlantique 2A - Data Science/Data Science Toolkit and Applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2"
     }
   },
   "test_summary": {
-    "total_tests": 4,
-    "passed_tests": 0,
-    "failed_tests": 4,
-    "success_rate": 0.0,
+    "total_tests": 1,
+    "passed_tests": 1,
+    "failed_tests": 0,
+    "success_rate": 100.0,
     "test_modules": [
-      "data_processor",
-      "evaluator",
-      "feature_engineer",
-      "model_trainer"
+      "data_processor"
     ]
   },
   "detailed_results": {
-    "data_processor": false,
-    "evaluator": false,
-    "feature_engineer": false,
-    "model_trainer": false
+    "data_processor": true
   },
   "module_breakdown": {
     "data_processor": {
-      "passed": false,
-      "status": "FAIL"
-    },
-    "evaluator": {
-      "passed": false,
-      "status": "FAIL"
-    },
-    "feature_engineer": {
-      "passed": false,
-      "status": "FAIL"
-    },
-    "model_trainer": {
-      "passed": false,
-      "status": "FAIL"
+      "passed": true,
+      "status": "PASS"
     }
   }
 }

@@ -11,10 +11,7 @@ from sklearn.preprocessing import LabelEncoder
 from sklearn.feature_selection import SelectKBest, f_regression, RFE
 from sklearn.linear_model import LinearRegression
 
-from utils.config import (
-    TEMPORAL_FEATURES, N_FEATURES_SELECTKBEST, N_FEATURES_RFE,
-    DATE_COL, LATITUDE_COL, LONGITUDE_COL, TARGET_COL
-)
+from utils.config import TEMPORAL_FEATURES, N_FEATURES_SELECTKBEST, N_FEATURES_RFE, DATE_COL, LATITUDE_COL, LONGITUDE_COL, TARGET_COL
 from utils.logger import get_logger, LogLevel
 
 # TODO Import MLflow (Workshop 4)
@@ -52,11 +49,18 @@ class FeatureEngineer:
         logger.substep("Extracting Temporal Features")
         
         # TODO Copy the DataFrame into df_features to avoid modifying the original
+        df_features = df.copy()
         
         # TODO Ensure the date column is datetime type for proper extraction
+        df_features[DATE_COL] = pd.to_datetime(df_features[DATE_COL])
 
         # TODO Extract basic temporal components that affect air quality
-        
+        df_features['year'] = df_features[DATE_COL].dt.year
+        df_features['month'] = df_features[DATE_COL].dt.month
+        df_features['day'] = df_features[DATE_COL].dt.day
+        df_features['dayofweek'] = df_features[DATE_COL].dt.dayofweek
+        df_features['hour'] = df_features[DATE_COL].dt.hour
+
         # Logging
         logger.success("Temporal features extracted")
 
