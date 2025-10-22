@@ -57,6 +57,8 @@ class FeatureEngineer:
         # TODO Extract basic temporal components that affect air quality
         df_features['year'] = df_features[DATE_COL].dt.year
         df_features['month'] = df_features[DATE_COL].dt.month
+        df_features['quarter'] = df_features[DATE_COL].dt.quarter
+        df_features['week'] = df_features[DATE_COL].dt.isocalendar().week
         df_features['day'] = df_features[DATE_COL].dt.day
         df_features['dayofweek'] = df_features[DATE_COL].dt.dayofweek
         df_features['hour'] = df_features[DATE_COL].dt.hour
@@ -84,10 +86,12 @@ class FeatureEngineer:
         logger.substep("Extracting Geographic Features")
         
         # TODO Copy the DataFrame into df_features to avoid modifying the original
-        
+        df_features = df.copy()
+
         # TODO Create a unique location identifier by combining coordinates
+        df_features['location'] = df_features[LATITUDE_COL].astype(str) + "_" + df_features[LONGITUDE_COL].astype(str)
         # This allows the model to learn location-specific patterns
-        
+
         # Logging
         n_locations = df_features['location'].nunique()
         logger.success(f"Created location identifiers for {n_locations} unique locations")
@@ -114,17 +118,29 @@ class FeatureEngineer:
         logger.substep("Encoding Categorical Features")
         
         # TODO Combine datasets to ensure consistent encoding across train/test
+        combined_df = pd.concat([train_df, test_df], axis=0).reset_index(drop=True)
         # This prevents issues where test set has categories not seen in training
 
         # TODO Initialize label encoder for consistent categorical-to-numerical conversion
+        label_encoder = LabelEncoder()
 
         # TODO Identify categorical columns that need encoding
+        if categorical_columns is None:
+            categorical_columns = combined_df.select_dtypes(include=['object', 'category']).columns.tolist()
         # These are high-cardinality categories (many unique values)
 
+        if DATE_COL in combined_df.columns:
+            if pd.api.types.is_datetime64_any_dtype(combined_df[DATE_COL]):
+                combined_df[DATE_COL] = combined_df[DATE_COL].astype('int64') // 10**9
+
         # TODO Apply label encoding: convert each unique category to a unique integer
+        for col in categorical_columns:
+            combined_df[col] = label_encoder.fit_transform(combined_df[col])
 
         # TODO Split back into separate train and test datasets
-        
+        train_encoded = combined_df.iloc[:len(train_df)]
+        test_encoded = combined_df.iloc[len(train_df):]
+
         # Logging
         logger.success("Categorical encoding completed")
 
@@ -146,10 +162,18 @@ class FeatureEngineer:
         logger.substep("Feature Selection - SelectKBest")
         
         # TODO Initialize and fit the selector
+        selector_kbest = SelectKBest(score_func=f_regression, k=k)
+        X_selected = selector_kbest.fit_transform(X, y)
 
         # TODO Get selected feature names and their scores
+        feature_scores_kbest = selector_kbest.scores_[selector_kbest.get_support()]
+        selected_features_kbest = X.columns[selector_kbest.get_support()]
 
         # TODO Create a summary DataFrame for selected features only
+        selected_df = pd.DataFrame({
+            'Feature': selected_features_kbest,
+            'Score': feature_scores_kbest
+        }).sort_values('Score', ascending=False)
 
         # Logging
         logger.info(f"Top {k} features selected by SelectKBest:", LogLevel.NORMAL)
@@ -178,10 +202,14 @@ class FeatureEngineer:
         logger.substep("Feature Selection - RFE")
         
         # TODO Initialize RFE with LinearRegression as the estimator
-
+        estimator = LinearRegression()
+        selector_rfe = RFE(estimator=estimator, n_features_to_select=rfe_features)
+        
         # TODO Fit RFE and transform features
+        X_rfe_selected = selector_rfe.fit_transform(X, y)
 
         # TODO Get selected features and their rankings
+        selected_features_rfe = X.columns[selector_rfe.get_support()]
 
         # Logging
         logger.info(f"Top {rfe_features} features selected by RFE:", LogLevel.NORMAL)
@@ -285,9 +313,17 @@ class FeatureEngineer:
         X = train_df[feature_cols]
         y = train_df[TARGET_COL]
 
-        # TODO Add MLflow feature selection logging (Workshop 4)       
-            # Log feature selection parameters
+        # TODO Add MLflow feature selection logging (Workshop 4)
+        logger = get_logger()
+        logger.info(f"Selecting top features using method: {method}", LogLevel.NORMAL)
         
+            # Log feature selection parameters
+        logger.info(f"Feature selection parameters - n_features: {n_features}", LogLevel.NORMAL)
+        logger.info(f"Feature selection parameters - method: {method}", LogLevel.NORMAL)
+        logger.info(f"Feature selection parameters - feature_cols: {feature_cols}", LogLevel.NORMAL)
+        logger.info(f"Feature selection parameters - X_shape: {X.shape}", LogLevel.NORMAL)
+        logger.info(f"Feature selection parameters - y_shape: {y.shape}", LogLevel.NORMAL)
+
         if method == 'selectkbest':
             return self.select_features_selectkbest(X, y, n_features)
         elif method == 'rfe':
