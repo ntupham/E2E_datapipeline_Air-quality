@@ -8,11 +8,16 @@ For detailed evaluation with visualizations, see utils.evaluation_utils.
 import pandas as pd
 import numpy as np
 from sklearn.model_selection import GroupKFold
-from sklearn.metrics import root_mean_squared_error, mean_absolute_error, r2_score
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
 # TODO Import GridSearchCV for hyperparameter optimization (Workshop 3)
 
-# TODO Import MLflow (Workshop 4)
+# Optional MLflow integration (Workshop 4)
+# Attempt a safe import so the evaluator can run even if mlflow is not installed.
+try:
+    import mlflow as MLflow
+except Exception:
+    MLflow = None
 
 from utils.config import N_SPLITS, RANDOM_STATE
 from utils.logger import get_logger, LogLevel
@@ -25,11 +30,6 @@ class Evaluator:
     This class handles basic model evaluation including cross-validation
     and metrics calculation used by the package components.
     """
-    
-    def __init__(self):
-        """Initialize the evaluator."""
-        pass
-    
     def calculate_metrics(self, y_true, y_pred):
         """
         Calculate comprehensive regression metrics.
@@ -42,7 +42,11 @@ class Evaluator:
             Dictionary with calculated metrics
         """
         # TODO Calculate comprehensive regression metrics
-        
+        mse = mean_squared_error(y_true, y_pred)
+        rmse = np.sqrt(mse)
+        mae = mean_absolute_error(y_true, y_pred)
+        r2 = r2_score(y_true, y_pred)
+
         # Create metrics dictionary
         metrics = {
             'rmse': rmse,
@@ -74,18 +78,33 @@ class Evaluator:
         # TODO Set up GroupKFold cross-validation
         # If groups provided, use GroupKFold with N_SPLITS and RANDOM_STATE
         # Else if no groups provided, use KFold with N_SPLITS, shuffle=True and RANDOM_STATE
-        
+        if groups is not None:
+            cv = GroupKFold(n_splits=N_SPLITS)
+        else:
+            from sklearn.model_selection import KFold
+            cv = KFold(n_splits=N_SPLITS, shuffle=True, random_state=RANDOM_STATE)
+                    
         fold_results = []
         # TODO Perform cross-validation enumerating folds
+        for fold_idx, (train_idx, val_idx) in enumerate(cv.split(X, y, groups)):
+
             # Split data
-            
+            X_train, X_val = X.iloc[train_idx], X.iloc[val_idx]
+            y_train, y_val = y.iloc[train_idx], y.iloc[val_idx]
+
             # Train model
-            
+            model.fit(X_train, y_train)
+
             # Predict
+            y_pred = model.predict(X_val)
             
             # Calculate metrics and append to fold_results
-            
+            metrics = self.calculate_metrics(y_val, y_pred)
+            fold_results.append(metrics)
+
             # Logging
+            if logger.level >= LogLevel.NORMAL:
+                print(f"  Fold {fold_idx + 1}: RMSE={metrics['rmse']:.3f}, MAE={metrics['mae']:.3f}, R2={metrics['r2']:.3f}")
         
         # Aggregate results
         cv_results = {}
@@ -95,13 +114,17 @@ class Evaluator:
             cv_results[f'{metric}_mean'] = np.mean(values)
             cv_results[f'{metric}_std'] = np.std(values)
         
-        # TODO Add MLflow cross-validation metrics logging (Workshop 4)       
+        # TODO Add MLflow cross-validation metrics logging (Workshop 4)   
+        if MLflow is not None:    
             # Log cross-validation results (metrics only - must be numeric)
-            
+            for key, value in cv_results.items():
+                MLflow.log_metric(key, value)
             # Add additional CV metadata (metrics only - must be numeric)
-            
+            MLflow.log_param("cv_strategy", "GroupKFold" if groups is not None else "KFold")
+            MLflow.log_param("n_splits", N_SPLITS)
             
             # Log strategy as parameter (strings allowed in parameters)
+            MLflow.log_param("grouped_cv", groups is not None)
 
         # Logging
         if logger.level >= LogLevel.NORMAL:
