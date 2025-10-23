@@ -1,10 +1,10 @@
 {
-  "message": "{\"git_context\":{\"author_email\":\"juliette.faurie@imt-atlantique.net\",\"author_name\":\"Juliette Faurie\",\"commit_hash\":\"be218f139c045489ab14a35e241b11f3ef4d625f\"},\"test_summary\":{\"execution_time\":14.74,\"passed_tests\":4,\"success_rate\":100.0,\"total_tests\":4},\"timestamp\":\"2025-10-23T10:39:47.659335\",\"version\":\"1.0\"}",
-  "message_hash": "eQ+nY0m6qTNgzEGdDfBAFyXgylc4bFgQXsMAbWFzpBc=",
+  "message": "{\"git_context\":{\"author_email\":\"juliette.faurie@imt-atlantique.net\",\"author_name\":\"Juliette Faurie\",\"commit_hash\":\"fd482932a8f5f3b17514121586cf3caa756918c5\"},\"test_summary\":{\"execution_time\":12.03,\"passed_tests\":1,\"success_rate\":100.0,\"total_tests\":1},\"timestamp\":\"2025-10-23T17:19:31.134428\",\"version\":\"1.0\"}",
+  "message_hash": "6tnPsthaUkY0A18IqYM9TgeM4FCmnVRNC79v3LwUSag=",
   "test_results": {
     "execution_metadata": {
-      "timestamp": "2025-10-23T10:39:47.600716",
-      "execution_time_seconds": 14.74,
+      "timestamp": "2025-10-23T17:19:31.069029",
+      "execution_time_seconds": 12.03,
       "runner_version": "Enhanced Test Runner v2.0",
       "environment": {
         "python_version": "3.11.13 (main, Sep 18 2025, 19:46:39) [Clang 20.1.4 ]",
@@ -13,47 +13,29 @@
       }
     },
     "test_summary": {
-      "total_tests": 4,
-      "passed_tests": 4,
+      "total_tests": 1,
+      "passed_tests": 1,
       "failed_tests": 0,
       "success_rate": 100.0,
       "test_modules": [
-        "data_processor",
-        "evaluator",
-        "feature_engineer",
-        "model_trainer"
+        "evaluator"
       ]
     },
     "detailed_results": {
-      "data_processor": true,
-      "evaluator": true,
-      "feature_engineer": true,
-      "model_trainer": true
+      "evaluator": true
     },
     "module_breakdown": {
-      "data_processor": {
-        "passed": true,
-        "status": "PASS"
-      },
       "evaluator": {
-        "passed": true,
-        "status": "PASS"
-      },
-      "feature_engineer": {
-        "passed": true,
-        "status": "PASS"
-      },
-      "model_trainer": {
         "passed": true,
         "status": "PASS"
       }
     }
   },
   "git_info": {
-    "commit_hash": "be218f139c045489ab14a35e241b11f3ef4d625f",
+    "commit_hash": "fd482932a8f5f3b17514121586cf3caa756918c5",
     "author_name": "Juliette Faurie",
     "author_email": "juliette.faurie@imt-atlantique.net"
   },
-  "timestamp": "2025-10-23T10:39:47.659335",
+  "timestamp": "2025-10-23T17:19:31.134428",
   "signature_placeholder": "INSTRUCTOR_SIGNATURE_REQUIRED"
 }
