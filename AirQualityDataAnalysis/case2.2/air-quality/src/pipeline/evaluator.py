@@ -4,7 +4,7 @@ import logging
 import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
-from sklearn.model_selection import KFold, GroupKFold
+from sklearn.model_selection import KFold, GroupKFold, GridSearchCV
 from sklearn.base import clone # Very important for cloning the model in cross-val
 
 # Import config
@@ -152,3 +152,90 @@ class Evaluator:
         logging.info(f"Cross-validation mean results: RMSE={results['rmse_mean']:.4f}, MAE={results['mae_mean']:.4f}, R2={results['r2_mean']:.4f}")
         
         return results
+    
+    # Phase 3.3. Hyperparameter Opt CV
+    def hyperparameter_optimization_cv(self, model, param_grid, X, y, groups=None):
+        """
+        Perform hyperparameter optimization using GridSearchCV with geographic cross-validation.
+
+        This method combines GridSearchCV with GroupKFold to ensure that entire cities
+        are either in training OR validation during hyperparameter search, preventing data leakage.
+
+        Parameters
+        ----------
+        model : sklearn estimator
+            Scikit-learn model to optimize
+        param_grid : dict
+            Dictionary of hyperparameters to search over
+        X : pandas.DataFrame
+            Feature matrix
+        y : pandas.Series
+            Target variable
+        groups : pandas.Series, optional
+            Grouping variable for GroupKFold (e.g., cities)
+
+        Returns
+        -------
+        tuple
+            Tuple containing:
+            - best_model : sklearn estimator
+                Best model found during search
+            - best_params : dict
+                Best hyperparameters found
+            - best_score : float
+                Best positive RMSE score achieved
+
+        Notes
+        -----
+        Uses 'neg_root_mean_squared_error' scoring which returns negative RMSE values.
+        The method converts these back to positive values for interpretability.
+        """
+        model_name = type(model).__name__
+        logging.info(f"Starting hyperparameter optimization for {model_name}...")
+        logging.info(f"Parameter grid: {param_grid}")
+
+        # 1. Select Cross-Validation Strategy based on groups
+        if groups is not None:
+            logging.info(f"Using GroupKFold with N_SPLITS={N_SPLITS} based on groups.")
+            cv_strategy = GroupKFold(n_splits=N_SPLITS)
+            # Note: groups argument for fit is needed when cv is GroupKFold instance
+            fit_params = {'groups': groups}
+        else:
+            logging.warning(f"No 'groups' provided. Using standard KFold with N_SPLITS={N_SPLITS}.")
+            cv_strategy = KFold(n_splits=N_SPLITS, shuffle=True, random_state=RANDOM_STATE)
+            fit_params = {} # No extra fit params needed for KFold
+
+        # 2. Configure GridSearchCV
+        grid_search = GridSearchCV(
+            estimator=model,
+            param_grid=param_grid,
+            scoring='neg_root_mean_squared_error', # Optimize for RMSE (negative)
+            cv=cv_strategy, # Use the selected KFold strategy
+            n_jobs=-1,      # Use all available CPU cores
+            verbose=1       # Set verbosity (adjust as needed, e.g., 2 for more detail)
+        )
+
+        # 3. Fit GridSearchCV
+        logging.info("Fitting GridSearchCV...")
+        try:
+            # Pass groups to fit method ONLY if using GroupKFold
+            # GridSearchCV handles passing groups correctly if cv is an iterator or instance
+            grid_search.fit(X, y, groups=groups)
+        except Exception as e:
+            logging.error(f"Error during GridSearchCV fitting: {e}")
+            raise e
+
+        # 4. Extract Results
+        best_model = grid_search.best_estimator_
+        best_params = grid_search.best_params_
+        best_neg_rmse = grid_search.best_score_ # Score is negative RMSE
+
+        # 5. Convert score to positive RMSE
+        best_score = -best_neg_rmse
+
+        logging.info("Hyperparameter optimization complete.")
+        logging.info(f"Best Parameters found: {best_params}")
+        logging.info(f"Best RMSE score: {best_score:.4f}")
+
+        # 6. Return results
+        return best_model, best_params, best_score

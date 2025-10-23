@@ -154,15 +154,44 @@ def main(args):
         
     logger.info("===== Step 4 Complete =====")
 
+    # === INSERT BETWEEN STEP 4 and STEP 5 ===
+    # --- STEP 4.5: OPTIONAL Hyperparameter Optimization ---
+    best_params = {} # Start with empty dict
+    if args.tune:
+        logger.info("===== Starting Step 4.5: Hyperparameter Optimization =====")
 
+        # Check if a parameter grid exists for the selected model
+        if args.model in DEFAULT_PARAM_GRIDS:
+            param_grid = DEFAULT_PARAM_GRIDS[args.model]
+            logger.info(f"Using parameter grid for '{args.model}': {param_grid}")
+
+            # Re-use the evaluator and data prepared for CV
+            best_model_tuned, best_params_found, best_score_tuned = evaluator_cv.hyperparameter_optimization_cv(
+                model=model_instance, # Use the base model instance created for CV
+                param_grid=param_grid,
+                X=X_cv,
+                y=y_cv,
+                groups=groups_cv
+            )
+            logger.info(f"Optimization complete. Best Params: {best_params_found}, Best RMSE: {best_score_tuned:.4f}")
+            best_params = best_params_found # Store the best params for Step 5
+
+        else:
+            logger.warning(f"No parameter grid found for model '{args.model}' in config. Skipping tuning.")
+
+        logger.info("===== Step 4.5 Complete =====")
+    else:
+        logger.info("Skipping hyperparameter optimization (use --tune flag to enable).")
+
+    
     # --- STEP 5: Final Model Training and Prediction
     logger.info("Starting Step 5: Final Model Training and Prediction")
     
     logger.info(f"Training final model ({args.model}) on {len(selected_features)} selected features.")
-    
-    # Create and train the final model (on the curated data from Step 3)
+
     final_model_trainer = ModelTrainer()
-    final_model = final_model_trainer.create_model(args.model)
+    # MODIFICATION: Pass best_params found in Step 4.5 (if any)
+    final_model = final_model_trainer.create_model(args.model, **best_params) # <-- Use **best_params here
     final_model_trainer.train_single_model(final_model, X_train_selected, y_train_clean)
     logger.info("Final model training complete.")
     
@@ -202,6 +231,11 @@ def parse_args():
         default="info", 
         choices=["debug", "info", "verbose", "warning", "error", "critical"], 
         help="Logging level"
+    )
+    parser.add_argument(
+        "--tune",
+        action="store_true", # Makes it a boolean flag
+        help="Run hyperparameter optimization before final training."
     )
     return parser.parse_args()
 
