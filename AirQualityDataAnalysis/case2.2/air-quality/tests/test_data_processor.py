@@ -81,8 +81,8 @@ class Test_DataProcessor:
         
         # Patch the config module properly using monkeypatch
         monkeypatch.setattr('src.utils.config.DATA_PATH', str(tmp_path))
-        monkeypatch.setattr('src.utils.config.TRAIN_DATA', "train.csv")
-        monkeypatch.setattr('src.utils.config.TEST_DATA', "test.csv")
+        monkeypatch.setattr('src.utils.config.TRAIN_FILE', "train.csv")
+        monkeypatch.setattr('src.utils.config.TEST_FILE', "test.csv")
         
         # Create processor after patching
         processor = DataProcessor()

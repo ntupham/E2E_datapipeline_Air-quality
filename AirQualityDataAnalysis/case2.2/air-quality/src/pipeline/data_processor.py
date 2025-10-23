@@ -3,7 +3,7 @@
 import os
 import pandas as pd
 from sklearn.model_selection import GroupKFold
-from src.utils.config import DATA_PATH, TRAIN_DATA, TEST_DATA 
+from src.utils.config import DATA_PATH, TRAIN_FILE, TEST_FILE 
 from src.utils.config import ID_COL, TARGET_COL, DATE_COL, CITY_COL, COUNTRY_COL, LATITUDE_COL, LONGITUDE_COL
 from src.utils.config import MISSING_THRESHOLD, N_SPLITS
 
@@ -23,8 +23,8 @@ class DataProcessor:
         """
         try:
             # Path Data
-            train_path = os.path.join(DATA_PATH, TRAIN_DATA)
-            test_path = os.path.join(DATA_PATH, TEST_DATA)
+            train_path = os.path.join(DATA_PATH, TRAIN_FILE)
+            test_path = os.path.join(DATA_PATH, TEST_FILE)
 
             # Loading data
             print(f"Loading train data from: {train_path}")
