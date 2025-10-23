@@ -26,7 +26,7 @@ from src.utils.config import (
     RANDOM_STATE
 )
 
-# Setuo Logging
+# Setup Logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
@@ -114,51 +114,101 @@ def main(args):
     logger.info("===== Step 3 Complete =====")
 
 
-    # --- STEP 4: CROSS-VALIDATION (Geographic) ---
-    
-    logger.info("Starting Step 4: Model Cross-Validation")
-    
-    model_trainer_cv = ModelTrainer()
-    evaluator_cv = Evaluator()
+    # --- STEP 4: CROSS-VALIDATION / OPTIMIZATION ---
+    # MODIFIED: This step now handles both standard CV and optimization
 
-    logger.info(f"Creating model instance for '{args.model}' for cross-validation.")
-    # Create a model (e.g., 'linear')
-    model_instance = model_trainer_cv.create_model(args.model)
+    logger.info("Starting Step 4: Model Evaluation/Optimization")
 
-    # Prepare data for CV (USE DATA FROM STEP 2, BEFORE SELECTION)
-    logger.info("Preparing data for cross-validation (using all engineered features from Step 2)...")
-    
-    # X_cv and y_cv are X_train_full and y_train_full (dropna)
-    X_cv = X_train_clean
-    y_cv = y_train_clean
-    
-    # Use the 'city' column (already encoded) as the group
-    groups_cv = train_df_processed.loc[valid_indices, CITY_COL] #
-    
-    logger.info(f"Running {N_SPLITS}-Fold Cross-Validation, grouped by '{CITY_COL}'.") #
-    
-    # Run cross_validate_model
-    cv_results = evaluator_cv.cross_validate_model(
-        model=model_instance,
-        X=X_cv,
-        y=y_cv,
-        groups=groups_cv  # A key for Geographic Fold Validation
-    )
-    
-    # Print result
-    logger.info("--- Cross-Validation Mean Results ---")
-    logger.info(f"Model: {type(model_instance).__name__}")
-    logger.info(f"Mean RMSE: {cv_results['rmse_mean']:.4f} (Std: {cv_results['rmse_std']:.4f})")
-    logger.info(f"Mean MAE:  {cv_results['mae_mean']:.4f} (Std: {cv_results['mae_std']:.4f})")
-    logger.info(f"Mean R2:   {cv_results['r2_mean']:.4f} (Std: {cv_results['r2_std']:.4f})")
-        
+    model_trainer_eval = ModelTrainer()
+    evaluator_eval = Evaluator()
+
+    logger.info(f"Creating base model instance for '{args.model}'.")
+    base_model_instance = model_trainer_eval.create_model(args.model)
+
+    # Prepare data (same as before: use data from Step 2, handle NaNs)
+    logger.info("Preparing data for evaluation/optimization (using all engineered features)...")
+    X_cv_opt = X_train_clean # Data cleaned in Step 3
+    y_cv_opt = y_train_clean # Data cleaned in Step 3
+    groups_cv_opt = train_df_processed.loc[valid_indices, CITY_COL]
+
+    best_params_from_tune = {} # Store best params if tuning is done
+
+    # --- Conditional Logic Starts Here ---
+    if args.optimize:
+        logger.info(f"Hyperparameter optimization requested for model '{args.model}'.")
+
+        # Retrieve parameter grid from config
+        param_grid = DEFAULT_PARAM_GRIDS.get(args.model, {}) 
+
+        if param_grid:
+            logger.info(f"Using parameter grid: {param_grid}")
+
+            # Run hyperparameter optimization using the Evaluator method
+            try:
+                best_model, best_params, best_score = evaluator_eval.hyperparameter_optimization_cv(
+                    model=base_model_instance,
+                    param_grid=param_grid,
+                    X=X_cv_opt,
+                    y=y_cv_opt,
+                    groups=groups_cv_opt
+                ) #
+
+                logger.info("--- Hyperparameter Optimization Results ---")
+                logger.info(f"Best Model Type: {type(best_model).__name__}")
+                logger.info(f"Best Parameters: {best_params}")
+                logger.info(f"Best Cross-Validated RMSE: {best_score:.4f}")
+
+                best_params_from_tune = best_params # Save for Step 5
+
+            except Exception as e:
+                logger.error(f"Hyperparameter optimization failed: {e}. Falling back to standard cross-validation.", exc_info=True)
+                # Fallback logic: Run standard CV if optimization fails
+                cv_results = evaluator_eval.cross_validate_model(
+                    model=base_model_instance,
+                    X=X_cv_opt,
+                    y=y_cv_opt,
+                    groups=groups_cv_opt
+                ) #
+                logger.warning("--- Standard Cross-Validation Results (Fallback) ---")
+                logger.info(f"Model: {type(base_model_instance).__name__}")
+                logger.info(f"Mean RMSE: {cv_results['rmse_mean']:.4f} (Std: {cv_results['rmse_std']:.4f})")
+
+        else:
+            # No parameter grid found in config
+            logger.warning(f"No parameter grid found for model '{args.model}' in config. Skipping optimization.")
+            logger.warning("Performing standard cross-validation instead.")
+            cv_results = evaluator_eval.cross_validate_model(
+                model=base_model_instance,
+                X=X_cv_opt,
+                y=y_cv_opt,
+                groups=groups_cv_opt
+            ) #
+            logger.info("--- Standard Cross-Validation Results ---")
+            logger.info(f"Model: {type(base_model_instance).__name__}")
+            logger.info(f"Mean RMSE: {cv_results['rmse_mean']:.4f} (Std: {cv_results['rmse_std']:.4f})")
+
+    else:
+        # Optimization not requested, run standard cross-validation
+        logger.info("Standard cross-validation requested (no --optimize flag).")
+        cv_results = evaluator_eval.cross_validate_model(
+            model=base_model_instance,
+            X=X_cv_opt,
+            y=y_cv_opt,
+            groups=groups_cv_opt
+        ) #
+        logger.info("--- Standard Cross-Validation Results ---")
+        logger.info(f"Model: {type(base_model_instance).__name__}")
+        logger.info(f"Mean RMSE: {cv_results['rmse_mean']:.4f} (Std: {cv_results['rmse_std']:.4f})")
+        logger.info(f"Mean MAE:  {cv_results['mae_mean']:.4f} (Std: {cv_results['mae_std']:.4f})")
+        logger.info(f"Mean R2:   {cv_results['r2_mean']:.4f} (Std: {cv_results['r2_std']:.4f})")
+
     logger.info("===== Step 4 Complete =====")
 
     # === INSERT BETWEEN STEP 4 and STEP 5 ===
     # --- STEP 4.5: OPTIONAL Hyperparameter Optimization ---
     best_params = {} # Start with empty dict
     if args.tune:
-        logger.info("===== Starting Step 4.5: Hyperparameter Optimization =====")
+        logger.info("Starting Step 4.5: Hyperparameter Optimization")
 
         # Check if a parameter grid exists for the selected model
         if args.model in DEFAULT_PARAM_GRIDS:
@@ -166,12 +216,12 @@ def main(args):
             logger.info(f"Using parameter grid for '{args.model}': {param_grid}")
 
             # Re-use the evaluator and data prepared for CV
-            best_model_tuned, best_params_found, best_score_tuned = evaluator_cv.hyperparameter_optimization_cv(
-                model=model_instance, # Use the base model instance created for CV
+            best_model_tuned, best_params_found, best_score_tuned = evaluator_eval.hyperparameter_optimization_cv(
+                model=base_model_instance, # Use the base model instance created for CV
                 param_grid=param_grid,
-                X=X_cv,
-                y=y_cv,
-                groups=groups_cv
+                X=X_cv_opt,
+                y=y_cv_opt,
+                groups=groups_cv_opt
             )
             logger.info(f"Optimization complete. Best Params: {best_params_found}, Best RMSE: {best_score_tuned:.4f}")
             best_params = best_params_found # Store the best params for Step 5
@@ -187,12 +237,15 @@ def main(args):
     # --- STEP 5: Final Model Training and Prediction
     logger.info("Starting Step 5: Final Model Training and Prediction")
     
-    logger.info(f"Training final model ({args.model}) on {len(selected_features)} selected features.")
+    # Use the best parameters found during tuning (if --optimize was used)
+    # If not, best_params_from_tune will be empty {}, creating a default model.
+    logger.info(f"Creating final model ({args.model}) with parameters: {best_params_from_tune}") 
 
     final_model_trainer = ModelTrainer()
-    # MODIFICATION: Pass best_params found in Step 4.5 (if any)
-    final_model = final_model_trainer.create_model(args.model, **best_params) # <-- Use **best_params here
-    final_model_trainer.train_single_model(final_model, X_train_selected, y_train_clean)
+    final_model = final_model_trainer.create_model(args.model, **best_params_from_tune) # <-- Use params here
+
+    logger.info(f"Training final model on {len(selected_features)} selected features...")
+    final_model_trainer.train_single_model(final_model, X_train_selected, y_train_clean) # Use cleaned data
     logger.info("Final model training complete.")
     
     # Make predictions on the test set (X_test_selected from Step 3)
@@ -232,10 +285,17 @@ def parse_args():
         choices=["debug", "info", "verbose", "warning", "error", "critical"], 
         help="Logging level"
     )
+    # Phase 3.3. Hyperparameters Optimization
     parser.add_argument(
         "--tune",
         action="store_true", # Makes it a boolean flag
         help="Run hyperparameter optimization before final training."
+    )
+    # Phase 3.4. Pipeline Integration
+    parser.add_argument(
+        "--optimize",
+        action="store_true", # Makes it a boolean flag (True if present, False otherwise)
+        help="Perform hyperparameter optimization using GridSearchCV."
     )
     return parser.parse_args()
 
