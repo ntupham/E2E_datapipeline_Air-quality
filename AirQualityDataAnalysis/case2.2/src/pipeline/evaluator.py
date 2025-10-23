@@ -174,7 +174,7 @@ class Evaluator:
         )
         
         # Fit GridSearchCV
-        grid_search.fit(X, y)
+        grid_search.fit(X, y, groups=groups)
 
         # Extract results (GridSearchCV returns negative RMSE, convert to positive)
         best_model = grid_search.best_estimator_

@@ -26,6 +26,7 @@ from utils.logger import get_logger, set_log_level, log_level_from_string, LogLe
 from utils.utils import format_time_elapsed
 
 # TODO Import parameter grids for optimization (Workshop 3)
+from utils.config import DEFAULT_PARAM_GRIDS
 
 # TODO Import MLflow (Workshop 4)
 try:
@@ -162,17 +163,41 @@ def run_pipeline(args):
                 )
 
         # TODO Add hyperparameter optimization logic (Workshop 3)
-
+        else:
             # Get parameter grid for the model
+            param_grid = DEFAULT_PARAM_GRIDS.get(args.model, {})
             # If no grid is defined, use default parameters
-            # If grid is defined, perform optimization        
+            if not param_grid:
+                logger.warning(f"No parameter grid defined for model '{args.model}'. Skipping optimization.")
+                with logger.timer("Cross-validation without optimization"):
+                    cv_results = evaluator.cross_validate_model(
+                        model, X, y, groups=groups
+                    )
+
+            # If grid is defined, perform optimization
+            else:
+
                 # Perform hyperparameter optimization
+                best_model, best_params, best_score = evaluator.hyperparameter_optimization_cv(
+                    model, param_grid, X, y, groups=groups
+                )
 
-                    # Add MLflow hyperparameter optimization logging (Workshop 4)
+                # Add MLflow hyperparameter optimization logging (Workshop 4)
+                if args.mlflow:
+                    mlflow.log_param("best_params", best_params)
+                    mlflow.log_metric("best_score", best_score)
 
-                    # Use optimized model for final evaluation
+                    # Use evaluator.n_splits if available, otherwise fall back to 5
+                    mlflow.log_param("n_splits", getattr(evaluator, "n_splits", 5))
 
-                    # Quick evaluation to get full cv_results format
+                # Use optimized model for final evaluation
+                model = best_model 
+
+                # Quick evaluation to get full cv_results format
+                with logger.timer("Cross-validation with optimization"):
+                    cv_results = evaluator.cross_validate_model(
+                        model, X, y, groups=groups
+                    )
 
         # Extract results for compatibility
         mean_rmse = cv_results['rmse_mean']
