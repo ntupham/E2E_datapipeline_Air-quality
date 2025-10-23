@@ -1,6 +1,0 @@
-pyproject.toml
-sales_analysis.egg-info/PKG-INFO
-sales_analysis.egg-info/SOURCES.txt
-sales_analysis.egg-info/dependency_links.txt
-sales_analysis.egg-info/requires.txt
-sales_analysis.egg-info/top_level.txt
