@@ -1,7 +1,7 @@
 {
   "execution_metadata": {
-    "timestamp": "2025-10-22T18:44:15.860922",
-    "execution_time_seconds": 11.17,
+    "timestamp": "2025-10-23T10:06:17.112453",
+    "execution_time_seconds": 14.82,
     "runner_version": "Enhanced Test Runner v2.0",
     "environment": {
       "python_version": "3.11.13 (main, Sep 18 2025, 19:46:39) [Clang 20.1.4 ]",
@@ -15,14 +15,14 @@
     "failed_tests": 0,
     "success_rate": 100.0,
     "test_modules": [
-      "model_trainer"
+      "evaluator"
     ]
   },
   "detailed_results": {
-    "model_trainer": true
+    "evaluator": true
   },
   "module_breakdown": {
-    "model_trainer": {
+    "evaluator": {
       "passed": true,
       "status": "PASS"
     }

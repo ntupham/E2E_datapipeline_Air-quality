@@ -1,10 +1,10 @@
 {
-  "message": "{\"git_context\":{\"author_email\":\"juliette.faurie@imt-atlantique.net\",\"author_name\":\"Juliette Faurie\",\"commit_hash\":\"8f77e956af413f26f74b8c40e75b4c6e312e8a2c\"},\"test_summary\":{\"execution_time\":11.17,\"passed_tests\":1,\"success_rate\":100.0,\"total_tests\":1},\"timestamp\":\"2025-10-22T18:44:15.942503\",\"version\":\"1.0\"}",
-  "message_hash": "/mhr35XJTJTULyYWFhL8+aOjOW5MCxCmY7NDu6LLmjI=",
+  "message": "{\"git_context\":{\"author_email\":\"juliette.faurie@imt-atlantique.net\",\"author_name\":\"Juliette Faurie\",\"commit_hash\":\"5d177054667ddd176d110dfeaa1ffb6341815253\"},\"test_summary\":{\"execution_time\":14.82,\"passed_tests\":1,\"success_rate\":100.0,\"total_tests\":1},\"timestamp\":\"2025-10-23T10:06:17.257691\",\"version\":\"1.0\"}",
+  "message_hash": "FTOHzAFaVbWSP/OY/bf+2lOQJM7eLNwPC/lvqy8H2j0=",
   "test_results": {
     "execution_metadata": {
-      "timestamp": "2025-10-22T18:44:15.860922",
-      "execution_time_seconds": 11.17,
+      "timestamp": "2025-10-23T10:06:17.112453",
+      "execution_time_seconds": 14.82,
       "runner_version": "Enhanced Test Runner v2.0",
       "environment": {
         "python_version": "3.11.13 (main, Sep 18 2025, 19:46:39) [Clang 20.1.4 ]",
@@ -18,24 +18,24 @@
       "failed_tests": 0,
       "success_rate": 100.0,
       "test_modules": [
-        "model_trainer"
+        "evaluator"
       ]
     },
     "detailed_results": {
-      "model_trainer": true
+      "evaluator": true
     },
     "module_breakdown": {
-      "model_trainer": {
+      "evaluator": {
         "passed": true,
         "status": "PASS"
       }
     }
   },
   "git_info": {
-    "commit_hash": "8f77e956af413f26f74b8c40e75b4c6e312e8a2c",
+    "commit_hash": "5d177054667ddd176d110dfeaa1ffb6341815253",
     "author_name": "Juliette Faurie",
     "author_email": "juliette.faurie@imt-atlantique.net"
   },
-  "timestamp": "2025-10-22T18:44:15.942503",
+  "timestamp": "2025-10-23T10:06:17.257691",
   "signature_placeholder": "INSTRUCTOR_SIGNATURE_REQUIRED"
 }
