@@ -51,7 +51,7 @@ class ModelTrainer:
         Create a model instance of the specified type.
         
         Args:
-            model_type: Type of model ('linear', ...)
+            model_type: Type of model ('linear', 'xgboost', 'lightgbm')
             **params: Model-specific parameters
             
         Returns:
@@ -63,6 +63,7 @@ class ModelTrainer:
         # TODO Add XGBoost and LightGBM model creation (Workshop 3)
         elif model_type == 'xgboost':
             default_params = {
+                'objective': 'reg:squarederror',
                 'random_state': RANDOM_STATE,
                 'n_estimators': 100,
                 'learning_rate': 0.1,
@@ -72,6 +73,7 @@ class ModelTrainer:
             model = xgb.XGBRegressor(**default_params)
         elif model_type == 'lightgbm':
             default_params = {
+                'objective': 'regression',
                 'random_state': RANDOM_STATE,
                 'n_estimators': 100,
                 'learning_rate': 0.1,
