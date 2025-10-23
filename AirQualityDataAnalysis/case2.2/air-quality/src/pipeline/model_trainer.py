@@ -32,31 +32,65 @@ class ModelTrainer:
         self.trained_models = {}    # Dict to store trained models
         self.evaluators = {}        # Dict to store evaluator
 
-    def create_model(self, model_type):
+    def create_model(self, model_type, **params):
         """
-        Factory method to create a model instance based on the type.
-        """
-        print(f"Creating model instance for: {model_type}")
+        Create a model instance of the specified type.
 
-        # Logic has been updated to match the config
-        
-        # DEFAULT_PARAM_GRIDS is used for *tuning*
-        # This create_model function only creates *default* models.
-        
+        Factory method that instantiates different types of regression models
+        with appropriate default configurations and custom parameters.
+
+        Parameters
+        ----------
+        model_type : str
+            Type of model ('linear', 'xgboost', 'lightgbm')
+        **params : dict
+            Model-specific parameters to override defaults
+
+        Returns
+        -------
+        sklearn-compatible estimator
+            Initialized model instance ready for training
+
+        Raises
+        ------
+        ValueError
+            If model_type is not supported
+        ImportError
+            If required libraries are not installed
+        """
+        print(f"Creating model instance for: {model_type} with params: {params}")
+
         if model_type == 'linear':
-            return LinearRegression()
-        
+            # Pass any extra params directly to the constructor
+            return LinearRegression(**params)
+
         elif model_type == 'xgboost':
             if XGBRegressor is None:
                 raise ImportError("'xgboost' hasn't been installed.")
-            return XGBRegressor(random_state=RANDOM_STATE)
-        
+            # Define defaults as per the Tip
+            default_params = {
+                'objective': 'reg:squarederror',
+                'random_state': RANDOM_STATE
+            }
+            # Update defaults with any provided params
+            final_params = {**default_params, **params}
+            print(f"  Final XGBoost params: {final_params}") # Optional: log final params
+            return XGBRegressor(**final_params)
+
         elif model_type == 'lightgbm':
             if LGBMRegressor is None:
                 raise ImportError("'lightgbm' hasn't been installed.")
-            # Add verbose=-1 to disable LightGBM's default messages
-            return LGBMRegressor(random_state=RANDOM_STATE, verbose=-1)
-        
+            # Define defaults as per the Tip
+            default_params = {
+                'objective': 'regression',
+                'random_state': RANDOM_STATE,
+                'verbose': -1
+            }
+            # Update defaults with any provided params
+            final_params = {**default_params, **params}
+            print(f"  Final LightGBM params: {final_params}") # Optional: log final params
+            return LGBMRegressor(**final_params)
+
         else:
             raise ValueError(f"Model type not specified in config: {model_type}")
 
