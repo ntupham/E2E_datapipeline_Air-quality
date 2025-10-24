@@ -24,6 +24,16 @@ except ImportError:
     LIGHTGBM_AVAILABLE = False
 
 # TODO Import MLflow (Workshop 4)
+try:
+    import mlflow
+    try:
+        import mlflow.sklearn
+    except Exception:
+        pass
+    MLFLOW_AVAILABLE = True
+except ImportError:
+    mlflow = None
+    MLFLOW_AVAILABLE = False
 
 from utils.config import MODEL_TYPES, RANDOM_STATE, TARGET_COL, CITY_COL
 from .evaluator import Evaluator
@@ -104,8 +114,21 @@ class ModelTrainer:
         logger.substep(f"Training {model_type.title()} Model")
 
         # TODO Add MLflow parameter logging (Workshop 4)
+
+        # Check if MLflow run is active
+        if mlflow.active_run() is None and MLFLOW_AVAILABLE:
+            mlflow.start_run(run_name=f"{model_type}_training")
+            # Log: model_type, n_features, n_samples, and any model_params
+            mlflow.log_params({
+                "model_type": model_type,
+                "n_features": X.shape[1],
+                "n_samples": X.shape[0],
+                **model_params
+            })
+
+        # Create model
         model = self.create_model(model_type, **model_params)
-        
+
         # TODO Train the model
         model.fit(X, y)
         

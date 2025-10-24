@@ -11,10 +11,15 @@ from sklearn.preprocessing import LabelEncoder
 from sklearn.feature_selection import SelectKBest, f_regression, RFE
 from sklearn.linear_model import LinearRegression
 
+from utils import logger
 from utils.config import TEMPORAL_FEATURES, N_FEATURES_SELECTKBEST, N_FEATURES_RFE, DATE_COL, LATITUDE_COL, LONGITUDE_COL, TARGET_COL
 from utils.logger import get_logger, LogLevel
 
 # TODO Import MLflow (Workshop 4)
+try:
+    import mlflow as MLflow
+except ImportError:
+    MLflow = None
 
 class FeatureEngineer:
     """
@@ -314,16 +319,16 @@ class FeatureEngineer:
         y = train_df[TARGET_COL]
 
         # TODO Add MLflow feature selection logging (Workshop 4)
-        logger = get_logger()
-        logger.info(f"Selecting top features using method: {method}", LogLevel.NORMAL)
-        
-            # Log feature selection parameters
-        logger.info(f"Feature selection parameters - n_features: {n_features}", LogLevel.NORMAL)
-        logger.info(f"Feature selection parameters - method: {method}", LogLevel.NORMAL)
-        logger.info(f"Feature selection parameters - feature_cols: {feature_cols}", LogLevel.NORMAL)
-        logger.info(f"Feature selection parameters - X_shape: {X.shape}", LogLevel.NORMAL)
-        logger.info(f"Feature selection parameters - y_shape: {y.shape}", LogLevel.NORMAL)
-
+        # Log the selection method and configuration (Selection method (selectkbest, rfe), Total features available before selection, Number of features selected, Target column name)
+        if MLflow is not None:
+            MLflow.log_param('feature_selection_method', method)
+            MLflow.log_param('total_features_before_selection', X.shape[1])
+            if n_features is not None:
+                MLflow.log_param('number_of_features_selected', n_features)
+            MLflow.log_param('target_column', TARGET_COL)
+            MLflow.log_param('X_shape', X.shape)
+            MLflow.log_param('y_shape', y.shape)
+            
         if method == 'selectkbest':
             return self.select_features_selectkbest(X, y, n_features)
         elif method == 'rfe':

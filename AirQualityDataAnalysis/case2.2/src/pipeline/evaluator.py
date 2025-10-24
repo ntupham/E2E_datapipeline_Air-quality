@@ -13,11 +13,10 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 # TODO Import GridSearchCV for hyperparameter optimization (Workshop 3)
 from sklearn.model_selection import GridSearchCV
 
-# Optional MLflow integration (Workshop 4)
-# Attempt a safe import so the evaluator can run even if mlflow is not installed.
+# TODO Import MLflow (Workshop 4)
 try:
     import mlflow as MLflow
-except Exception:
+except ImportError:
     MLflow = None
 
 from utils.config import N_SPLITS, RANDOM_STATE
@@ -115,22 +114,25 @@ class Evaluator:
             cv_results[f'{metric}_mean'] = np.mean(values)
             cv_results[f'{metric}_std'] = np.std(values)
         
-        # TODO Add MLflow cross-validation metrics logging (Workshop 4)   
-        if MLflow is not None:    
+        # TODO Add MLflow cross-validation metrics logging (Workshop 4) 
+        if MLflow is not None:  
             # Log cross-validation results (metrics only - must be numeric)
             for key, value in cv_results.items():
-                MLflow.log_metric(key, value)
+                MLflow.log_metric(f'cv_{key}', value)
             # Add additional CV metadata (metrics only - must be numeric)
-            MLflow.log_param("cv_strategy", "GroupKFold" if groups is not None else "KFold")
-            MLflow.log_param("n_splits", N_SPLITS)
-            
-            # Log strategy as parameter (strings allowed in parameters)
-            MLflow.log_param("grouped_cv", groups is not None)
+            MLflow.log_param('cv_sample_size', X.shape[0])
+            MLflow.log_param('cv_fold_count', N_SPLITS)
+
+            # Log the CV strategy as a parameter (not metric)
+            MLflow.log_param('cv_strategy', 'GroupKFold' if groups is not None else 'KFold')
 
         # Logging
+        logger.success(f"Cross-validation completed for {model.__class__.__name__}.", LogLevel.NORMAL)
         if logger.level >= LogLevel.NORMAL:
-            print(f"  Average: RMSE={cv_results['rmse_mean']:.3f}±{cv_results['rmse_std']:.3f}")
-        
+            print("  CV Results:")
+            for key, value in cv_results.items():
+                print(f"    {key}: {value:.3f}")
+
         return cv_results
     
     
