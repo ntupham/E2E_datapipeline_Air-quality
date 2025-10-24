@@ -386,22 +386,30 @@ def parse_arguments():
 def main():
     """Main entry point."""
     
-    # Parse arguments
-    args = parse_arguments()
-    
-    # Configure logging level
-    if args.verbose:
-        # Support legacy --verbose flag
-        log_level = LogLevel.VERBOSE
-    else:
-        log_level = log_level_from_string(args.log_level)
-    
-    set_log_level(log_level)
-    
-    # Run pipeline - SANS try/except pour voir l'erreur complète
-    run_pipeline(args)
-    
-    return 0
+    try:
+        # Parse arguments
+        args = parse_arguments()
+        
+        # Configure logging level
+        if args.verbose:
+            # Support legacy --verbose flag
+            log_level = LogLevel.VERBOSE
+        else:
+            log_level = log_level_from_string(args.log_level)
+        
+        set_log_level(log_level)
+        
+        # Run pipeline
+        run_pipeline(args)
+        
+        return 0
+        
+    except KeyboardInterrupt:
+        print("\n⚠️  Pipeline interrupted by user")
+        return 1
+    except Exception as e:
+        print(f"\n❌ Pipeline failed: {e}")
+        return 1
 
 
 if __name__ == "__main__":

@@ -58,7 +58,7 @@ N_FEATURES_RFE = 15
 # =============================================================================
 
 # Available model types
-MODEL_TYPES = ["linear"]
+MODEL_TYPES = ["linear", "xgboost", "lightgbm"]
 
 # TODO Add XGBoost and LightGBM support (Workshop 3)
 # Available model types
