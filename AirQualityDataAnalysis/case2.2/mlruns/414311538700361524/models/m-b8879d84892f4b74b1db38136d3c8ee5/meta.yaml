@@ -1,0 +1,11 @@
+artifact_location: file:///mnt/c/Users/julie/Documents/IMT Atlantique 2A - Data Science/Data
+  Science Toolkit and Applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/mlruns/414311538700361524/models/m-b8879d84892f4b74b1db38136d3c8ee5/artifacts
+creation_timestamp: 1761298583639
+experiment_id: '414311538700361524'
+last_updated_timestamp: 1761298626761
+model_id: m-b8879d84892f4b74b1db38136d3c8ee5
+model_type: null
+name: model
+source_run_id: 8a251605b0924982a04ae40c933ace8e
+status: 2
+status_message: null

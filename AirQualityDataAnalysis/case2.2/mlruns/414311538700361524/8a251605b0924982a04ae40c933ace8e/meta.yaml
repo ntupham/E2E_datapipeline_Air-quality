@@ -1,0 +1,15 @@
+artifact_uri: file:///mnt/c/Users/julie/Documents/IMT Atlantique 2A - Data Science/Data
+  Science Toolkit and Applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/mlruns/414311538700361524/8a251605b0924982a04ae40c933ace8e/artifacts
+end_time: 1761298655158
+entry_point_name: ''
+experiment_id: '414311538700361524'
+lifecycle_stage: active
+run_id: 8a251605b0924982a04ae40c933ace8e
+run_name: linear_feat15_selectkbest_1761298564
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1761298580955
+status: 3
+tags: []
+user_id: root

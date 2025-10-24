@@ -62,7 +62,11 @@ MODEL_TYPES = ["linear"]
 
 # TODO Add XGBoost and LightGBM support (Workshop 3)
 # Available model types
-MODEL_TYPES = ["linear", "xgboost", "lightgbm"]
+MODEL_TYPE_NAMES = {
+    "linear": "LinearRegression",
+    "xgboost": "XGBoost",
+    "lightgbm": "LightGBM"
+}
 
 # Default hyperparameter grids for optimization
 DEFAULT_PARAM_GRIDS = {

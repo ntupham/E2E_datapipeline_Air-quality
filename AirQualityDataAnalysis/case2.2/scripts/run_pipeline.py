@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / 'src'))
 
 from pipeline import DataProcessor, FeatureEngineer, ModelTrainer
 from pipeline.evaluator import Evaluator
-from utils.config import MODEL_TYPES
+from utils.config import MODEL_TYPES, MODEL_TYPE_NAMES
 
 from utils.logger import get_logger, set_log_level, log_level_from_string, LogLevel
 from utils.utils import format_time_elapsed
@@ -51,26 +51,25 @@ def run_pipeline(args):
 
     # TODO Add MLflow setup and run start (Workshop 4)
     if args.mlflow:
+
         # Configuration MLflow simple
-        mlflow.set_tracking_uri("http://localhost:5000")
+        mlflow.set_tracking_uri("file://" + str(Path.cwd() / "mlruns"))
+        mlflow.set_experiment("AirQuality_ML_Pipeline_Experiment")
 
         # Create descriptive run name
-        run_name = f"air_quality_{int(time.time())}"
-        mlflow.set_experiment(run_name)
+        run_name = f"{args.model}_feat{args.n_features}_{args.method}{'_opt' if args.optimize else ''}_{int(time.time())}"
         
         # Set tags for Dataset and Model columns in MLflow UI
-        with mlflow.start_run(run_name=run_name):
-
+        mlflow.start_run(run_name=run_name, tags={
             # Dataset tags (for Dataset column)
-            mlflow.set_tag("dataset", "air_quality")
-            mlflow.set_tag("model", args.model)
-
+            "dataset": "air_quality",
             # Model tags (for Model column)
-            mlflow.set_tag("model_type", MODEL_TYPES[args.model])
-            mlflow.set_tag("model_version", "v1.0")
-
+            "model": args.model,
+            "model_type": MODEL_TYPE_NAMES[args.model],
+            "model_version": "v1.0",
             # Pipeline tags
-            mlflow.set_tag("pipeline", "air_quality_pipeline")
+            "pipeline": "air_quality_pipeline"
+        })
 
         # Log pipeline configuration parameters
         mlflow.log_param("model", args.model)
@@ -103,16 +102,14 @@ def run_pipeline(args):
         # TODO Add MLflow dataset logging (Workshop 4)
         if args.mlflow:
             # Log dataset inline (no separate function)
-            train_data.to_csv("train_data.csv", index=False)
-            test_data.to_csv("test_data.csv", index=False)
-            mlflow.log_artifact("train_data.csv")
-            mlflow.log_artifact("test_data.csv")
-            os.remove("train_data.csv")
-            os.remove("test_data.csv")
+            mlflow.log_param("train_data_shape", train_data.shape)
+            mlflow.log_param("test_data_shape", test_data.shape)
+            mlflow.log_param("train_data_columns", list(train_data.columns))
+            mlflow.log_param("test_data_columns", list(test_data.columns))
 
             # Log dataset metrics
-            mlflow.log_metric("train_data_size", train_data.shape[0])
-            mlflow.log_metric("test_data_size", test_data.shape[0])
+            mlflow.log_metric("train_data_size", train_data.memory_usage().sum())
+            mlflow.log_metric("test_data_size", test_data.memory_usage().sum())
 
         # Step 2: Feature Engineering
         logger.step("Feature Engineering", 2)
@@ -139,7 +136,6 @@ def run_pipeline(args):
             # Note: engineer.select_best_features() already logs MLflow parameters
             mlflow.log_param("selected_features", len(selected_features))
             # We just log additional pipeline-specific info with different parameter names
-            mlflow.log_param("feature_importances", engineer.get_feature_importances(selected_features))
 
         # Step 4: Cross-Validation Evaluation
         logger.step("Cross-Validation Evaluation", 4)
@@ -207,12 +203,13 @@ def run_pipeline(args):
 
         # TODO Add MLflow model and results logging (Workshop 4)
         if args.mlflow:
+
             # Log cross-validation results
             mlflow.log_metrics({
-                "rmse_mean": mean_rmse,
-                "rmse_std": std_rmse,
-                "r2_mean": mean_r2,
-                "r2_std": std_r2
+                "cv_rmse_mean": mean_rmse,
+                "cv_rmse_std": std_rmse,
+                "cv_r2_mean": mean_r2,
+                "cv_r2_std": std_r2
             })
 
             # Log the trained model (for Model column)
@@ -220,45 +217,60 @@ def run_pipeline(args):
 
             # Step 1: Prepare clean data for MLflow (avoid warnings)
             # Remove rows with missing values and convert to float64
-            clean_data = train_data.dropna().astype(np.float64)
+            clean_data = X.dropna().astype(np.float64)
 
             # Step 2: Create MLflow model signature using clean data
             # The signature describes input/output format for the model
-            input_example = clean_data.iloc[0].to_dict()
-            mlflow.models.infer_signature(clean_data, model)
-
+            sample_predictions = model.predict(clean_data.iloc[:5])
+            signature = mlflow.models.infer_signature(
+                clean_data.iloc[:5], 
+                sample_predictions
+            )
             # Step 3: Create descriptive model name (appears in Model column)
             model_name = f"{args.model}_{args.method}_{args.n_features}"
 
             # Step 4: Prepare input example for MLflow documentation
             # This shows users what kind of data the model expects
-            mlflow.models.log_model(model, "model", signature=mlflow.models.infer_signature(clean_data, model), input_example=input_example)
-
+            model_uri = f"runs:/{mlflow.active_run().info.run_id}/model"
+            
             # Register model in MLflow Model Registry
-            mlflow.register_model("model", model_name)
+            mlflow.register_model(model_uri, model_name)
 
         # TODO Step 5: Save Model (Workshop 4)
         if args.mlflow:
             
             # Retrain final model on all training data (best practice)
             final_model = trainer.create_model(args.model)
-            final_model.fit(X, y)
 
             # Log the final model to MLflow
-            mlflow.sklearn.log_model(final_model, "model")
+            if args.optimize and 'best_params' in locals():
+                final_model.set_params(**best_params)
+                
+            final_model.fit(X, y)
 
             # Prepare clean data for MLflow model signature
-            clean_data = train_data.dropna().astype(np.float64)
+            clean_data = X.dropna().astype(np.float64)
+            sample_predictions = final_model.predict(clean_data.iloc[:5])
+            signature = mlflow.models.infer_signature(
+                clean_data.iloc[:5],
+                sample_predictions
+            )
 
             # Create model name for MLflow
-            model_name = f"{args.model}_{args.method}_{args.n_features}"
+            model_name_final = f"{args.model}_{args.method}_{args.n_features}_final"
 
             # Log final model to MLflow
-            mlflow.models.log_model(final_model, "model", signature=mlflow.models.infer_signature(clean_data, final_model), input_example=input_example)
-
+            mlflow.sklearn.log_model(
+                final_model, 
+                "final_model",
+                signature=signature,
+                input_example=clean_data.iloc[0].to_dict()
+            )
+            
             # Register model in MLflow Model Registry
-            mlflow.register_model("model", model_name)
-
+            model_uri_final = f"runs:/{mlflow.active_run().info.run_id}/final_model"
+            mlflow.register_model(model_uri_final, model_name_final)
+            
         # Prepare results for summary
         model_name = args.model
         cv_results_dict = {
@@ -365,7 +377,7 @@ def parse_arguments():
     # TODO Add MLflow tracking argument --mlflow (Workshop 4)
     parser.add_argument(
         '--mlflow', action='store_true',
-        help='Enable MLflow tracking and model logging'
+        help='Enable MLflow tracking for the pipeline'
     )
     
     return parser.parse_args()
@@ -374,30 +386,22 @@ def parse_arguments():
 def main():
     """Main entry point."""
     
-    try:
-        # Parse arguments
-        args = parse_arguments()
-        
-        # Configure logging level
-        if args.verbose:
-            # Support legacy --verbose flag
-            log_level = LogLevel.VERBOSE
-        else:
-            log_level = log_level_from_string(args.log_level)
-        
-        set_log_level(log_level)
-        
-        # Run pipeline
-        run_pipeline(args)
-        
-        return 0
-        
-    except KeyboardInterrupt:
-        print("\n⚠️  Pipeline interrupted by user")
-        return 1
-    except Exception as e:
-        print(f"\n❌ Pipeline failed: {e}")
-        return 1
+    # Parse arguments
+    args = parse_arguments()
+    
+    # Configure logging level
+    if args.verbose:
+        # Support legacy --verbose flag
+        log_level = LogLevel.VERBOSE
+    else:
+        log_level = log_level_from_string(args.log_level)
+    
+    set_log_level(log_level)
+    
+    # Run pipeline - SANS try/except pour voir l'erreur complète
+    run_pipeline(args)
+    
+    return 0
 
 
 if __name__ == "__main__":
