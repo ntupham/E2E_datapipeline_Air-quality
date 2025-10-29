@@ -4,7 +4,7 @@ A machine learning pipeline for air quality prediction using time-series data wi
 
 ## Overview
 
-[Describe your project objectives and business context here]
+This procject introduces advanced concepts of time series data analysis and predictive modeling using Python through a real-world air quality monitoring case study, using authentic PM2.5 measurement data from African cities to predict the air quality using temporal and geospatial dataset, by implementing Pandas, NumPy, Matplotlib, and Scikit-learn.
 
 ## Dataset Description
 
