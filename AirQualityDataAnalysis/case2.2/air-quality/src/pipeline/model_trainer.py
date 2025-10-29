@@ -1,124 +1,172 @@
+"""
+Model training module for Air Quality ML Pipeline.
+
+This module handles model training, comparison and evaluation.
+Students need to complete the TODO sections.
+"""
+
 # src/pipeline/model_trainer.py
 
 import pandas as pd
 import numpy as np
-from sklearn.linear_model import LinearRegression
+import joblib
+from sklearn.linear_model import LinearRegression, Ridge, Lasso
 
+# TODO Import additional models (Workshop 3)
 from xgboost import XGBRegressor
 from lightgbm import LGBMRegressor
 
-from src.pipeline.evaluator import Evaluator
+# TODO Import MLflow (Workshop 4)
+# Add the necessary import statement
+import mlflow
 
-from src.utils.config import (
-    TARGET_COL, 
-    MODEL_TYPES,            # <- MODEL_TYPES
-    DEFAULT_PARAM_GRIDS,    # <- DEFAULT_PARAM_GRIDS
-    RANDOM_STATE            # <- RANDOM_STATE
-)
+import sys
+from pathlib import Path
+
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+
+from src.utils.config import MODEL_TYPES, RANDOM_STATE, TARGET_COL, CITY_COL
+from src.pipeline.evaluator import Evaluator
+from src.utils.logger import get_logger
+
+
 
 class ModelTrainer:
     """
-    Handle the initialization, training, and prediction of the model.
+    Model trainer for air quality prediction.
     
-    This class is responsible for:
-    - Creating instances of the model.
-    - Training the model on prepared data.
-    - Storing trained models and related evaluators.
+    Handles training of different regression models, model comparison,
+    and model persistence.
     """
-
+    
     def __init__(self):
-        """Initialize ModelTrainer."""
-        print("Initializing ModelTrainer: ")
-        self.trained_models = {}    # Dict to store trained models
-        self.evaluators = {}        # Dict to store evaluator
-
+        """Initialize the model trainer."""
+        self.trained_models = {}
+        self.evaluator = Evaluator()
+        self.best_model = None
+        self.best_model_name = None
+    
     def create_model(self, model_type, **params):
         """
         Create a model instance of the specified type.
-
-        Factory method that instantiates different types of regression models
-        with appropriate default configurations and custom parameters.
-
-        Parameters
-        ----------
-        model_type : str
-            Type of model ('linear', 'xgboost', 'lightgbm')
-        **params : dict
-            Model-specific parameters to override defaults
-
-        Returns
-        -------
-        sklearn-compatible estimator
-            Initialized model instance ready for training
-
-        Raises
-        ------
-        ValueError
-            If model_type is not supported
-        ImportError
-            If required libraries are not installed
+        
+        Args:
+            model_type: Type of model ('linear', ...)
+            **params: Model-specific parameters
+            
+        Returns:
+            Initialized model instance
         """
-        print(f"Creating model instance for: {model_type} with params: {params}")
-
+        if model_type not in MODEL_TYPES:
+            raise ValueError(f"Unknown model type: {model_type}. Available: {MODEL_TYPES}")
+        
+        # Create model instance based on model_type
         if model_type == 'linear':
-            # Pass any extra params directly to the constructor
-            return LinearRegression(**params)
-
+            model = LinearRegression(**params)
+        # TODO Add XGBoost and LightGBM model creation (Workshop 3)
         elif model_type == 'xgboost':
             if XGBRegressor is None:
                 raise ImportError("'xgboost' hasn't been installed.")
-            # Define defaults as per the Tip
             default_params = {
                 'objective': 'reg:squarederror',
                 'random_state': RANDOM_STATE
             }
-            # Update defaults with any provided params
             final_params = {**default_params, **params}
-            print(f"  Final XGBoost params: {final_params}") # Optional: log final params
-            return XGBRegressor(**final_params)
+            model = XGBRegressor(**final_params)
 
         elif model_type == 'lightgbm':
             if LGBMRegressor is None:
                 raise ImportError("'lightgbm' hasn't been installed.")
-            # Define defaults as per the Tip
             default_params = {
                 'objective': 'regression',
                 'random_state': RANDOM_STATE,
                 'verbose': -1
             }
-            # Update defaults with any provided params
             final_params = {**default_params, **params}
-            print(f"  Final LightGBM params: {final_params}") # Optional: log final params
-            return LGBMRegressor(**final_params)
+            model = LGBMRegressor(**final_params)
 
         else:
-            raise ValueError(f"Model type not specified in config: {model_type}")
-
-    def train_single_model(self, model, X_train, y_train):
-        """
-        Train a single model on the provided data.
-        """
+            raise ValueError(f"Unknown model type: {model_type}. Available: {MODEL_TYPES}")
         
-        model_name = type(model).__name__
-        print(f"Starting training for: {model_name}")
+        return model
+    
+    def train_single_model(self, X, y, model_type='linear', **model_params):
+        """
+        Train a single model.
+        
+        Args:
+            X: Feature matrix
+            y: Target variable
+            model_type: Type of model to train
+            **model_params: Model-specific parameters
+            
+        Returns:
+            Trained model instance
+        """
+        logger = get_logger()
+        logger.substep(f"Training {model_type.title()} Model")
 
+        model = self.create_model(model_type, **model_params)
+
+        # TODO Add MLflow parameter logging (Workshop 4)
+        # Check if MLflow run is active
+        # Log: model_type, n_features, n_samples, and any model_params
+        if mlflow.active_run():
+            logger.info("MLflow run active. Logging parameters.")
+            mlflow.log_param("model_type", model_type)
+            mlflow.log_param("n_features", X.shape[1])
+            mlflow.log_param("n_samples", X.shape[0])
+            # Log final para (including defaults)
+            mlflow.log_params(model.get_params())
+        
+        # TODO Train the model
         try:
-            model.fit(X_train, y_train)
-            print(f"Training COMPLETED for: {model_name}")
+            model.fit(X, y)
         except Exception as e:
-            print(f"CRITICAL ERROR during training for {model_name}: {e}")
+            logger.error(f"CRITICAL ERROR during training for {model_type}: {e}")
             raise e
+        
+        # TODO Store trained model
+        self.trained_models[model_type] = model
+        
+        # TODO Calculate training score
+        train_score = model.score(X, y)
+
+        # Log training score to MLflow
+        if mlflow.active_run():
+            mlflow.log_metric("training_r2", train_score)
+
+        # Logging
+        with logger.indent():
+            logger.model_info(f"Training R² score: {train_score:.4f}")
+        
+        logger.success(f"{model_type.title()} model training completed")
 
         return model
-
-    def predict(self, model, X_test):
+    
+    
+    def predict(self, model, X):
         """
         Make predictions using a trained model.
+        
+        Args:
+            model: Trained model
+            X: Feature matrix
+            
+        Returns:
+            Predictions array
         """
-        print(f"Generating predictions with {type(model).__name__}")
+        logger = get_logger()
+        
+        # TODO Make predictions using model
         try:
-            predictions = model.predict(X_test)
-            return predictions
+            predictions = model.predict(X)
         except Exception as e:
-            print(f"CRITICAL ERROR during prediction: {e}")
+            logger.error(f"CRITICAL ERROR during prediction: {e}")
             raise e
+        
+        # Logging
+        logger.success(f"Generated {len(predictions)} predictions")
+        
+        return predictions

@@ -1,0 +1,10 @@
+artifact_location: file:///home/b/Desktop/ds-toolkits-applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/air-quality/mlruns/505241019070515785/models/m-a36592b459744680a545e3db67fd7140/artifacts
+creation_timestamp: 1761732665463
+experiment_id: '505241019070515785'
+last_updated_timestamp: 1761732667284
+model_id: m-a36592b459744680a545e3db67fd7140
+model_type: null
+name: linear-final-pipeline
+source_run_id: bfba5469e15e49e6b3739003d20d8bb9
+status: 2
+status_message: null

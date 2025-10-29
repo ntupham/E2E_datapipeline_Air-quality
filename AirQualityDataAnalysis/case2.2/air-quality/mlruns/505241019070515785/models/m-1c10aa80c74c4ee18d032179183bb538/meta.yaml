@@ -1,0 +1,10 @@
+artifact_location: file:///home/b/Desktop/ds-toolkits-applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/air-quality/mlruns/505241019070515785/models/m-1c10aa80c74c4ee18d032179183bb538/artifacts
+creation_timestamp: 1761732926602
+experiment_id: '505241019070515785'
+last_updated_timestamp: 1761732928635
+model_id: m-1c10aa80c74c4ee18d032179183bb538
+model_type: null
+name: xgboost-final-pipeline
+source_run_id: 4fb254e0b1ea47b9bd3daa1a5eb742c9
+status: 2
+status_message: null

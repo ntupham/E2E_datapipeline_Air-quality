@@ -1,0 +1,15 @@
+artifact_uri: file:///home/b/Desktop/ds-toolkits-applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/air-quality/mlruns/505241019070515785/0d7e87cf62d84646b9644010c19166aa/artifacts
+deleted_time: 1761732777541
+end_time: 1761732481565
+entry_point_name: ''
+experiment_id: '505241019070515785'
+lifecycle_stage: deleted
+run_id: 0d7e87cf62d84646b9644010c19166aa
+run_name: linear_selectkbest_f15_cv_1761732480
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1761732481174
+status: 3
+tags: []
+user_id: b

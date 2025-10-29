@@ -1,30 +1,38 @@
-# tests/test_data_processor.py
+"""
+Technical validation tests for DataProcessor class.
 
-import argparse
-import sys
-import os
-import pytest
+These tests validate the technical implementation without focusing on ML performance.
+They check that methods execute correctly and produce expected data structures.
+"""
+
+# src/tests/test_data_processor.py
+
+"""
+Technical validation tests for DataProcessor class.
+
+These tests validate the technical implementation without focusing on ML performance.
+They check that methods execute correctly and produce expected data structures.
+"""
+
 import pandas as pd
 import numpy as np
+import pytest
+from pathlib import Path
+import tempfile
+import shutil
+import sys
 
-# 1. Guide Python to find the project's root directory
-project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, project_root)
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
 
-# 2. Import DataProcessor
+# Assuming the package structure from the provided code
 from src.pipeline.data_processor import DataProcessor
-from src.utils.config import TARGET_COL, CITY_COL, DATE_COL
-from src.utils.config import MISSING_THRESHOLD, N_SPLITS
+from src.utils.config import TARGET_COL, CITY_COL, DATE_COL, N_SPLITS
 
-class Test_DataProcessor:
 
-    """DataProcessor technical validation testing."""
+class TestDataProcessor:
+    """Test suite for DataProcessor technical validation."""
     
-    @pytest.fixture
-    def processor(self):
-        """Returns a standard DataProcessor instance for logic testing."""
-        return DataProcessor()
-
     @pytest.fixture
     def sample_data(self):
         """Create sample data for testing."""
@@ -36,7 +44,7 @@ class Test_DataProcessor:
         for i, date in enumerate(dates):
             for city in cities:
                 data.append({
-                    'id': f'id_{len(data):06d}_{city.lower()}',
+                    'id': f'id_{len(data):06d}_{city.lower()}',  # Format string réaliste
                     'date': date,
                     'city': city,
                     'pm2_5': np.random.normal(25, 10),
@@ -52,11 +60,7 @@ class Test_DataProcessor:
         # Introduce some missing values for testing
         df.loc[0:10, 'feature1'] = np.nan
         df.loc[50:60, 'feature2'] = np.nan
-        df.loc[5:8, 'pm2_5'] = np.nan # This is TARGET_COL
-        
-        # Introduce high missing column
-        df['high_missing_feat'] = np.nan
-        df.loc[0:10, 'high_missing_feat'] = 1 # Less than threshold
+        df.loc[5:8, 'pm2_5'] = np.nan
         
         return df
     
@@ -69,8 +73,7 @@ class Test_DataProcessor:
         test_data = sample_data.iloc[300:].copy()
         
         # Remove target from test data (realistic scenario)
-        if TARGET_COL in test_data.columns:
-            test_data = test_data.drop(columns=[TARGET_COL])
+        test_data = test_data.drop(columns=[TARGET_COL])
         
         # Save to temporary files
         train_path = tmp_path / "train.csv"
@@ -80,170 +83,191 @@ class Test_DataProcessor:
         test_data.to_csv(test_path, index=False)
         
         # Patch the config module properly using monkeypatch
-        monkeypatch.setattr('src.utils.config.DATA_PATH', str(tmp_path))
-        monkeypatch.setattr('src.utils.config.TRAIN_FILE', "train.csv")
-        monkeypatch.setattr('src.utils.config.TEST_FILE', "test.csv")
+        monkeypatch.setattr('pipeline.data_processor.DATA_PATH', tmp_path)
+        monkeypatch.setattr('pipeline.data_processor.TRAIN_FILE', "train.csv")
+        monkeypatch.setattr('pipeline.data_processor.TEST_FILE', "test.csv")
         
         # Create processor after patching
         processor = DataProcessor()
-        return processor
-
-    def test_data_loader(self, processor_with_data):
-        """Testing for load_data."""
-        print("\n Starting to test: load_data()")
-
-        # Recall method and save results
-        # This uses the 'processor_with_data' fixture which has patched paths
-        train_df, test_df = processor_with_data.load_data()
         
-        # Checking 1st conditions
-        print("Checking returned resluts")
-        assert train_df is not None, "Train DataFrame cannot be None."
-        assert isinstance(train_df, pd.DataFrame), "Train data must be DataFrame."
-        assert not train_df.empty, "Train DataFrame cannot contain nothing."
-        
-        assert test_df is not None, "Test DataFrame cannot be None."
-        assert isinstance(test_df, pd.DataFrame), "Test data must be DataFrame."
-        
-        print("TEST SUCESSFULL: load_data() functions well.")
+        return processor, train_data, test_data
 
-    def test_forward_back_fill(self, processor, sample_data):
-        """Testing for forward_back_fill."""
-        print("\n Starting to test forward_back_fill()")
+    def test_load_data_success(self, processor_with_data):
+        """Test that data loading works correctly."""
+        processor, expected_train, expected_test = processor_with_data
         
-        # Prerequisite: Get data from fixture
-        train_df = sample_data.copy()
+        # Test loading
+        train_df, test_df = processor.load_data()
         
-        # The columns needed to be filled in are missing (use vars from the config)
-        cols_to_fill = [TARGET_COL] 
+        # Assertions
+        assert isinstance(train_df, pd.DataFrame), "Should return DataFrame for training data"
+        assert isinstance(test_df, pd.DataFrame), "Should return DataFrame for test data"
+        assert len(train_df) > 0, "Training data should not be empty"
+        assert len(test_df) > 0, "Test data should not be empty"
+        assert train_df.shape[0] == expected_train.shape[0], "Training data row count should match"
+        assert TARGET_COL in train_df.columns, f"Target column '{TARGET_COL}' should be in training data"
+        assert TARGET_COL not in test_df.columns, f"Target column '{TARGET_COL}' should not be in test data"
 
-        # Record the number of missing values BEFORE processing
-        nan_before = train_df[cols_to_fill].isnull().sum().sum()
-        print(f"The number of missing values in column '{TARGET_COL}' BEFORE processing: {nan_before}")
+    def test_forward_back_fill_functionality(self, sample_data):
+        """Test forward-backward fill method."""
+        processor = DataProcessor()
         
-        # Method needed to test (using the 'processor' fixture)
-        filled_df = processor.forward_back_fill(train_df, cols_to_fill, CITY_COL, DATE_COL)
+        # Create data with missing values in specific pattern
+        test_data = sample_data.copy()
         
-        # Record the number of missing values AFTER processing
-        nan_after = filled_df[cols_to_fill].isnull().sum().sum()
-        print(f"The number of missing values AFTER processing: {nan_after}")
-
-        # Checking results
-        assert nan_after == 0, "There are still missing values after running forward_back_fill."
-        if nan_before > 0:
-            assert nan_before > nan_after, "The number of missing values has not decreased."
-
-        print("TEST SUCESSFULL: forward_back_fill() functions well.")
-    
-    def test_handle_missing_values(self, processor, sample_data):
-        """Testing for handle_missing_values."""
-        print("\n Starting to test: handle_missing_values()")
-
-        # Prerequisite: Create independent data for this test
-        train_df = sample_data.iloc[:300].copy()
-        test_df = sample_data.iloc[300:].copy()
-        if TARGET_COL in test_df.columns:
-            test_df = test_df.drop(columns=[TARGET_COL])
+        # Get columns with missing values
+        cols_with_missing = test_data.columns[test_data.isnull().any()].tolist()
         
-        # Keep a copy of the original test_df for comparison
-        original_test_df = test_df.copy()
-
-        # Testing method
-        processed_train, processed_test = processor.handle_missing_values(
-            train_df.copy(), test_df.copy() # Using .copy() to avoid impact on raw data for other tests
-        )
-
-        # TRAINING DATA
-        print("Checking on Training Dataset")
-        train_nans = processed_train[TARGET_COL].isnull().sum()
-        assert train_nans == 0, f"There are {train_nans} missing values in the column '{TARGET_COL}' of training data."
-        
-        # TESTING DATA
-        print("Checking on Testing Data")
-        # Just need to ensure we have the non-error Testing df
-        assert isinstance(processed_test, pd.DataFrame), "The result returned for the test set is not a DataFrame."
-        # Since no column was processed, it must be identical to the original version.
-        assert processed_test.equals(original_test_df), "The testing data has been changed unexpectedly."
-
-        print("TEST SUCESSFUL: handle_missing_values() functions well for both train and test data.")
-        
-    def test_drop_high_missing_columns(self, processor, sample_data):
-        """
-        Testing drop_high_missing_columns() method
-        """
-        print("\n Starting to test drop_high_missing_columns()")
-
-        # Prerequisite: Create data for this test
-        train_df = sample_data.copy()
-        test_df = sample_data.iloc[300:].copy()
-        if TARGET_COL in test_df.columns:
-            test_df = test_df.drop(columns=[TARGET_COL])
-        
-        # Calculate missing_ratios
-        missing_ratios = train_df.isnull().sum() / len(train_df)
-        expected_cols_to_drop = missing_ratios[missing_ratios > MISSING_THRESHOLD].index.tolist()
-        
-        # Our sample data should have 'high_missing_feat' as the one to drop
-        assert 'high_missing_feat' in expected_cols_to_drop, "Test setup error: 'high_missing_feat' was not high missing"
-
-        print(f"Based on training dataset, expected dropped columns (threshold > {MISSING_THRESHOLD*100}%): {expected_cols_to_drop or 'No column'}")
-        
-        initial_train_cols = set(train_df.columns)
-        initial_test_cols = set(test_df.columns)
-
-        # 2. Testing method
-        cleaned_train, cleaned_test = processor.drop_high_missing_columns(
-            train_df.copy(), test_df.copy()
+        # Apply forward-backward fill
+        filled_data = processor.forward_back_fill(
+            test_data, 
+            cols_with_missing, 
+            group_col=CITY_COL, 
+            date_col=DATE_COL
         )
         
-        # 3. VERIFICATION
-        print("Checking on processed DataFrame")
-        final_train_cols = set(cleaned_train.columns)
-        final_test_cols = set(cleaned_test.columns)
-
-        # dropped cols in training dataset
-        dropped_train_cols = initial_train_cols - final_train_cols
+        # Assertions
+        assert isinstance(filled_data, pd.DataFrame), "Should return DataFrame"
+        assert filled_data.shape == test_data.shape, "Shape should remain unchanged"
         
-        # Comparing reality vs expectation
-        assert set(expected_cols_to_drop) == dropped_train_cols, "Removed columns don't matching with the expectation"
-        
-        # Ensure others related columns removed
-        expected_dropped_in_test = set(expected_cols_to_drop) - {TARGET_COL}
-        dropped_test_cols = initial_test_cols - final_test_cols
-        assert expected_dropped_in_test == dropped_test_cols, "Testing data does not match with training data"
+        # Check that missing values are reduced (but not necessarily all filled)
+        for col in cols_with_missing:
+            original_missing = test_data[col].isnull().sum()
+            filled_missing = filled_data[col].isnull().sum()
+            assert filled_missing <= original_missing, f"Missing values in {col} should not increase"
 
-        print("TEST SUCESSFULL: drop_high_missing_columns() functions well on the loaded data.")
-
-    def test_create_geographic_fold(self, processor, sample_data):
-        """
-        Testing create_geographic_fold method
-        """
-        print("\n Starting to test create_geographic_folds()")
+    def test_handle_missing_values_execution(self, sample_data):
+        """Test that handle_missing_values executes without errors."""
+        processor = DataProcessor()
         
-        # 1. SETUP
         train_df = sample_data.copy()
+        test_df = sample_data.copy()
+        
+        # Execute the method
+        train_processed, test_processed = processor.handle_missing_values(train_df, test_df)
+        
+        # Basic assertions
+        assert isinstance(train_processed, pd.DataFrame), "Should return DataFrame for training"
+        assert isinstance(test_processed, pd.DataFrame), "Should return DataFrame for test"
+        assert train_processed.shape[1] == train_df.shape[1], "Number of columns should not change"
+        assert test_processed.shape[1] == test_df.shape[1], "Number of columns should not change"
+        
+        # Check that method doesn't increase missing values
+        for col in train_df.columns:
+            if col in train_processed.columns:
+                original_missing_train = train_df[col].isnull().sum()
+                processed_missing_train = train_processed[col].isnull().sum()
+                assert processed_missing_train <= original_missing_train, f"Training: {col} missing values should not increase"
 
-        # 2. EXECUTION
-        folder_df = processor.create_geographic_folds(train_df)
+    def test_drop_high_missing_columns_logic(self, sample_data):
+        """Test column dropping logic."""
+        processor = DataProcessor()
+        
+        # Create data with high missing percentage column
+        train_df = sample_data.copy()
+        test_df = sample_data.copy()
+        
+        # Add a column with high missing percentage
+        high_missing_col = 'high_missing_feature'
+        train_df[high_missing_col] = np.nan
+        test_df[high_missing_col] = np.nan
+        
+        # Fill only small percentage to exceed threshold
+        fill_count = int(len(train_df) * 0.2)  # Fill only 20%, leaving 80% missing
+        train_df.loc[:fill_count, high_missing_col] = 1.0
+        test_df.loc[:fill_count, high_missing_col] = 1.0
+        
+        original_cols_train = set(train_df.columns)
+        original_cols_test = set(test_df.columns)
+        
+        # Execute method
+        train_cleaned, test_cleaned = processor.drop_high_missing_columns(train_df, test_df)
+        
+        # Assertions
+        assert isinstance(train_cleaned, pd.DataFrame), "Should return DataFrame for training"
+        assert isinstance(test_cleaned, pd.DataFrame), "Should return DataFrame for test"
+        assert high_missing_col not in train_cleaned.columns, "High missing column should be dropped from training"
+        assert high_missing_col not in test_cleaned.columns, "High missing column should be dropped from test"
+        assert len(train_cleaned.columns) <= len(original_cols_train), "Column count should not increase"
 
-        # 3. VERIFICATION
-        print("Checking result ...")
+    def test_create_geographic_folds_structure(self, sample_data):
+        """Test geographic folds creation."""
+        processor = DataProcessor()
+        
+        # Execute method
+        df_with_folds = processor.create_geographic_folds(sample_data)
+        
+        # Assertions
+        assert isinstance(df_with_folds, pd.DataFrame), "Should return DataFrame"
+        assert 'folds' in df_with_folds.columns, "Should add 'folds' column"
+        assert df_with_folds['folds'].dtype == int, "Folds should be integer type"
+        
+        # Check fold values
+        unique_folds = sorted(df_with_folds['folds'].unique())
+        expected_folds = list(range(1, N_SPLITS + 1))
+        assert unique_folds == expected_folds, f"Should have folds {expected_folds}"
+        
+        # Check that entire cities are in single folds (no city split across folds)
+        city_fold_counts = df_with_folds.groupby(CITY_COL)['folds'].nunique()
+        assert all(count == 1 for count in city_fold_counts), "Each city should be in exactly one fold"
 
-        # 3.1. 'fold' column created
-        assert 'fold' in folder_df.columns, "Column 'fold' is not created"
+    def test_preprocess_data_pipeline_execution(self, processor_with_data):
+        """Test complete preprocessing pipeline execution."""
+        processor, train_data, test_data = processor_with_data
+        
+        # Load data first
+        processor.load_data()
+        
+        # Execute preprocessing pipeline
+        train_processed, test_processed = processor.preprocess_data(
+            handle_missing=True,
+            drop_high_missing=True,
+            create_folds=True
+        )
+        
+        # Assertions
+        assert isinstance(train_processed, pd.DataFrame), "Should return DataFrame for training"
+        assert isinstance(test_processed, pd.DataFrame), "Should return DataFrame for test"
+        assert 'folds' in train_processed.columns, "Training data should have folds column"
+        assert 'folds' not in test_processed.columns, "Test data should not have folds column"
+        assert len(train_processed) > 0, "Training data should not be empty"
+        assert len(test_processed) > 0, "Test data should not be empty"
 
-        # 3.2. Not missing any rows
-        assert (folder_df['fold'] == -1).sum() == 0, "At least 1 missing row"
+    def test_load_and_preprocess_convenience_method(self, processor_with_data):
+        """Test the convenience method that combines loading and preprocessing."""
+        processor, _, _ = processor_with_data
+        
+        # Execute convenience method
+        train_processed, test_processed = processor.load_and_preprocess()
+        
+        # Assertions
+        assert isinstance(train_processed, pd.DataFrame), "Should return DataFrame for training"
+        assert isinstance(test_processed, pd.DataFrame), "Should return DataFrame for test"
+        assert 'folds' in train_processed.columns, "Should include folds by default"
 
-        # 3.3. Exact fold number
-        fold_count = folder_df['fold'].nunique()
-        assert fold_count == N_SPLITS, f"The number of folds in reality ({fold_count}) is not matched with {N_SPLITS})"
+    def test_error_handling_no_data_loaded(self):
+        """Test error handling when trying to preprocess without loading data."""
+        processor = DataProcessor()
+        
+        # Should raise ValueError when no data is loaded
+        with pytest.raises(ValueError, match="Data must be loaded first"):
+            processor.preprocess_data()
 
-        # 3.4. Ensure each fold just contains 1 specific city
-        city_fold_counts = folder_df.groupby(CITY_COL)['fold'].nunique()
-        assert (city_fold_counts == 1).all(), "Logic error: 1 city is splitted for at least 2 folds"
+    def test_data_integrity_after_processing(self, processor_with_data):
+        """Test that data integrity is maintained during processing."""
+        processor, original_train, original_test = processor_with_data
+        
+        # Load and process
+        train_processed, test_processed = processor.load_and_preprocess()
+        
+        # Check ID integrity (assuming 'id' column exists)
+        if 'id' in train_processed.columns and 'id' in original_train.columns:
+            assert set(train_processed['id']) == set(original_train['id']), "Training IDs should be preserved"
+        
+        # Check that date and city columns are preserved
+        assert DATE_COL in train_processed.columns, "Date column should be preserved"
+        assert CITY_COL in train_processed.columns, "City column should be preserved"
 
-        print("TEST SUCESSFULL: create_geographic_folds() works well.")
 
 def run_dataprocessor_tests():
     """
@@ -256,10 +280,10 @@ def run_dataprocessor_tests():
     result = pytest.main([__file__, "-v", "--tb=short"])
     
     if result == 0:
-        print("All DataProcessor tests passed!")
+        print("✅ All DataProcessor tests passed!")
         return True
     else:
-        print("Some DataProcessor tests failed!")
+        print("❌ Some DataProcessor tests failed!")
         return False
 
 

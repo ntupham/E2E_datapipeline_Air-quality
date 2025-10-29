@@ -1,39 +1,87 @@
-# Air Quality pipeline
+# Air Quality ML Pipeline
 
-The machine learning pipeline for **Air Quality prediction** using *time-series data* and *geographical features* created by Juliette FAURIE, Sushant POKHAREL and Ngoc Thu Uyen PHAM for the course **Data Science Toolkits and Applications**
+A machine learning pipeline for air quality prediction using time-series data with geographic features.
 
 ## Overview
 
-[Describe the project overview, objectives, business context]
+[Describe your project objectives and business context here]
 
-## Dataset description
+## Dataset Description
 
-[Details of dataset:
-- Data source
-- Collection period
+[Provide details about your dataset:
+- Data source and collection period
 - Number of records and features
-- Key variables
-- Data quality]
+- Key variables and their meanings
+- Data quality notes]
 
 ## Project Structure
 
-[Project Organization]
+[Describe your project organization here]
 
 ## Installation
+
+```bash
+# Extract the project files
+cd air_quality
+
+# Install dependencies and package with uv
+uv sync --extra dev
+
+# Verify installation
+uv run --active python scripts/run_tests.py --quick
+```
 
 ## Usage
 
 ### Basic Pipeline
 
+```bash
+# Run basic pipeline
+uv run --active python scripts/run_pipeline.py
+
+# Different feature selection methods
+uv run --active python scripts/run_pipeline.py --model linear --method rfe --n-features 15
+```
+
 ### Advanced Models
 
-### ML Flow Tracking
+[Add your advanced models usage here]
+
+### MLflow Experiment Tracking
+
+[Add your MLflow usage here]
 
 ## Key Findings
 
+[Summarize your main analytical findings here:
+- Key patterns discovered in the data
+- Most important features for prediction
+- Model performance comparisons
+- Business insights and recommendations]
+
 ## Model Performance
+
+[Document your model results:
+- Performance metrics (RMSE, MAE, R²)
+- Cross-validation results
+- Feature importance rankings
+- Comparison between different models]
 
 ## Methodology
 
+[Describe your analytical approach:
+- Data preprocessing steps
+- Feature engineering strategy
+- Model selection rationale
+- Evaluation methodology]
+
 ## Authors
 
+[Add team member names and task distribution:
+- **FAURIE Juliette**: [Specific tasks and contributions]
+- **PHAM Ngoc Thu Uyen**: [Specific tasks and contributions]
+- **POKHAREL Sushant**: [Specific tasks and contributions]
+
+Example:
+- **Alice Dupont**: Data preprocessing, feature engineering, model evaluation
+- **Bob Martin**: Model training, hyperparameter optimization, documentation]
