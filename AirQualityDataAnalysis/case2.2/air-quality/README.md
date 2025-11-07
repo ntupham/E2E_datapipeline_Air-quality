@@ -14,6 +14,9 @@ This procject introduces advanced concepts of time series data analysis and pred
 - Key variables and their meanings
 - Data quality notes]
 
+- Data source: 
+- Collection period: 2023-01-01 - 2024-02-26
+
 ## Project Structure
 
 [Describe your project organization here]
@@ -44,10 +47,6 @@ uv run --active python scripts/run_pipeline.py --model linear --method rfe --n-f
 ```
 
 ### Advanced Models
-
-[Add your advanced models usage here]
-
-### MLflow Experiment Tracking
 
 [Add your MLflow usage here]
 
