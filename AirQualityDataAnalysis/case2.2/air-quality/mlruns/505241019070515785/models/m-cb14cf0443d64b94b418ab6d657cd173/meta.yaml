@@ -1,0 +1,10 @@
+artifact_location: file:///home/b/Desktop/ds-toolkits-applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/air-quality/mlruns/505241019070515785/models/m-cb14cf0443d64b94b418ab6d657cd173/artifacts
+creation_timestamp: 1761732812981
+experiment_id: '505241019070515785'
+last_updated_timestamp: 1761732815195
+model_id: m-cb14cf0443d64b94b418ab6d657cd173
+model_type: null
+name: linear-cv-best
+source_run_id: 4ee5ce2c8ec3493590970c2e029f37d1
+status: 2
+status_message: null
