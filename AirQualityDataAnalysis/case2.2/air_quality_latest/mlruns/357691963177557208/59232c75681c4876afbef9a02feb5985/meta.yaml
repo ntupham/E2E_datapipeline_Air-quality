@@ -1,0 +1,14 @@
+artifact_uri: file:///Users/sushantpokharel/Desktop/Deuxieme Sem/DS-Toolkit/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/air_quality_latest/mlruns/357691963177557208/59232c75681c4876afbef9a02feb5985/artifacts
+end_time: 1760731437230
+entry_point_name: ''
+experiment_id: '357691963177557208'
+lifecycle_stage: active
+run_id: 59232c75681c4876afbef9a02feb5985
+run_name: xgboost_features15_selectkbest
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1760731437221
+status: 3
+tags: []
+user_id: sushantpokharel

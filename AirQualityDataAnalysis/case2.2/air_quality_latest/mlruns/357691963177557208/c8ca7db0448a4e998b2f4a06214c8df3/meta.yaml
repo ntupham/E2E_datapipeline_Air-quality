@@ -1,0 +1,14 @@
+artifact_uri: file:///Users/sushantpokharel/Desktop/Deuxieme Sem/DS-Toolkit/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/air_quality_latest/mlruns/357691963177557208/c8ca7db0448a4e998b2f4a06214c8df3/artifacts
+end_time: 1762508700840
+entry_point_name: ''
+experiment_id: '357691963177557208'
+lifecycle_stage: active
+run_id: c8ca7db0448a4e998b2f4a06214c8df3
+run_name: receptive-perch-510
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1762508700834
+status: 3
+tags: []
+user_id: sushantpokharel

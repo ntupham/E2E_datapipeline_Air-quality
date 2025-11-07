@@ -1,0 +1,14 @@
+artifact_uri: file:///Users/sushantpokharel/Desktop/Deuxieme Sem/DS-Toolkit/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/air_quality_latest/mlruns/357691963177557208/d73654a924e244cc9aac7c91f2e0f3df/artifacts
+end_time: 1762508926458
+entry_point_name: ''
+experiment_id: '357691963177557208'
+lifecycle_stage: active
+run_id: d73654a924e244cc9aac7c91f2e0f3df
+run_name: gifted-hare-863
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1762508926453
+status: 3
+tags: []
+user_id: sushantpokharel
