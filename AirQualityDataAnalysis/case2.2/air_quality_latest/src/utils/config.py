@@ -113,4 +113,6 @@ def get_data_file_path(filename):
 # =============================================================================
 
 # TODO Add MLflow tracking configuration (Workshop 4)
+MLFLOW_EXPERIMENT_NAME = "air_quality_ml"
+MLFLOW_TRACKING_URI = "./mlruns"
 # Define experiment name and tracking URI following the existing pattern
