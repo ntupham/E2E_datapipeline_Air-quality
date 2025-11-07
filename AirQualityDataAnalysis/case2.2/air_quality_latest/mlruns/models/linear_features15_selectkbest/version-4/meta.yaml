@@ -1,0 +1,18 @@
+aliases: []
+creation_timestamp: 1762512870581
+current_stage: None
+deployment_job_state: null
+description: null
+last_updated_timestamp: 1762512870581
+metrics: null
+model_id: m-93b9544b50e84ba29d8cc1d5766cefa0
+name: linear_features15_selectkbest
+params: null
+run_id: ece786848cc8423eae3837da96f1aa01
+run_link: null
+source: models:/m-93b9544b50e84ba29d8cc1d5766cefa0
+status: READY
+status_message: null
+storage_location: file:///Users/sushantpokharel/Desktop/Deuxieme Sem/DS-Toolkit/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/air_quality_latest/mlruns/357691963177557208/models/m-93b9544b50e84ba29d8cc1d5766cefa0/artifacts
+user_id: null
+version: 4

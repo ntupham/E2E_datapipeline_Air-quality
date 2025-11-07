@@ -86,6 +86,16 @@ class ModelTrainer:
 
         # TODO Add MLflow parameter logging (Workshop 4)
         model = self.create_model(model_type, **model_params)
+
+        # Check if MLflow run is active
+        if mlflow.active_run():
+            mlflow.log_params({
+            'key1': value1,
+            'key2': value2,
+        **extra_params  # Unpacks additional parameters
+        
+    })
+        # Log: model_type, n_features, n_samples, and any model_params
         
         # TODO Train the model
         model.fit(X, y)

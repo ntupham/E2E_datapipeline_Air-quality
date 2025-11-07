@@ -1,0 +1,14 @@
+artifact_uri: file:///Users/sushantpokharel/Desktop/Deuxieme Sem/DS-Toolkit/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/air_quality_latest/mlruns/357691963177557208/e5ff86974aeb4251a9a8fa657110747e/artifacts
+end_time: 1762512204892
+entry_point_name: ''
+experiment_id: '357691963177557208'
+lifecycle_stage: active
+run_id: e5ff86974aeb4251a9a8fa657110747e
+run_name: stylish-carp-840
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1762512204885
+status: 3
+tags: []
+user_id: sushantpokharel

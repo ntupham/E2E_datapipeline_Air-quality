@@ -77,7 +77,8 @@ class DataProcessor:
         for col in cols:
             sorted_df[col] = sorted_df.groupby(group_col)[col].ffill().bfill()
 
-        return df
+        # *** FIX: Return the sorted_df that was modified, not the original df ***
+        return sorted_df
     
     def handle_missing_values(self, train_df, test_df):
         """
@@ -112,15 +113,18 @@ class DataProcessor:
         cities = train[CITY_COL].unique()
         for city in cities:
             logger.info(f"Processing city: {city}")
-        # Process training data for this city
-        train_city = train[train[CITY_COL] == city].copy()
-        train_city = self.forward_back_fill(train_city, train_city.columns.difference([CITY_COL, DATE_COL]), CITY_COL, DATE_COL)
-        train.update(train_city)
-    
-        # Process test data for this city
-        test_city = test[test[CITY_COL] == city].copy()
-        test_city = self.forward_back_fill(test_city, test_city.columns.difference([CITY_COL, DATE_COL]), CITY_COL, DATE_COL)
-        test.update(test_city)
+            
+            # *** FIX: This block is now INDENTED inside the for loop ***
+            # Process training data for this city
+            train_city = train[train[CITY_COL] == city].copy()
+            train_city = self.forward_back_fill(train_city, train_city.columns.difference([CITY_COL, DATE_COL]), CITY_COL, DATE_COL)
+            train.update(train_city)
+        
+            # Process test data for this city
+            test_city = test[test[CITY_COL] == city].copy()
+            test_city = self.forward_back_fill(test_city, test_city.columns.difference([CITY_COL, DATE_COL]), CITY_COL, DATE_COL)
+            test.update(test_city)
+            
         # TODO Check remaining missing values
         final_missing_train = train.isnull().sum().sum()
         final_missing_test = test.isnull().sum().sum()
@@ -210,6 +214,9 @@ class DataProcessor:
         
         # TODO Create city-based folds using GroupKFold and N_SPLITS configured in utils/config.py
         gkf = GroupKFold(n_splits=N_SPLITS)
+        
+        # Initialize 'folds' column with a default value (e.g., -1 or np.nan)
+        df_with_folds['folds'] = -1 
 
         # The 'groups' parameter tells GroupKFold which samples belong to the same group defined in CITY_COL
         for fold, (train_idx, val_idx) in enumerate(gkf.split(df_with_folds, groups=df_with_folds[CITY_COL]), 1):
@@ -228,6 +235,7 @@ class DataProcessor:
                 logger.info(f"  Fold {fold}: {cities} ({total_samples} samples)")
         
         logger.success("Geographic folds created")
+
         return df_with_folds
     
     def preprocess_data(self, handle_missing=True, drop_high_missing=True, create_folds=True):
@@ -281,4 +289,3 @@ class DataProcessor:
         """
         self.load_data()
         return self.preprocess_data(**preprocessing_kwargs)
-
