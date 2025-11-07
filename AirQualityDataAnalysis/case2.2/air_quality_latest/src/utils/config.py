@@ -107,3 +107,10 @@ METRICS = ["rmse", "mae", "r2", "mape"]
 def get_data_file_path(filename):
     """Get full path to a data file."""
     return DATA_PATH / filename
+
+# =============================================================================
+# MLFLOW CONFIGURATION
+# =============================================================================
+
+# TODO Add MLflow tracking configuration (Workshop 4)
+# Define experiment name and tracking URI following the existing pattern
