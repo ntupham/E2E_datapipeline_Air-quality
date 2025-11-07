@@ -1,0 +1,7 @@
+Model: linear
+RMSE: 308.872
+R²: -1565.168
+Features: 15
+Selection Method: selectkbest
+Optimized: False
+Execution Time: 1.9 seconds

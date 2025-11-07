@@ -1,0 +1,10 @@
+artifact_location: file:///home/b/Desktop/ds-toolkits-applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/air-quality/mlruns/505241019070515785/models/m-a89725f96dab4ff392f42ac7fc39960e/artifacts
+creation_timestamp: 1761734648358
+experiment_id: '505241019070515785'
+last_updated_timestamp: 1761734650781
+model_id: m-a89725f96dab4ff392f42ac7fc39960e
+model_type: null
+name: xgboost-cv-best
+source_run_id: 3b7c80c04e6c47078f415be6cdac70d5
+status: 2
+status_message: null
