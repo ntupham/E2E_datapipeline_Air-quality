@@ -1,7 +1,0 @@
-Model: xgboost
-RMSE: 30.604
-R²: -0.193
-Features: 15
-Selection Method: selectkbest
-Optimized: False
-Execution Time: 7.2 seconds
