@@ -321,13 +321,15 @@ class FeatureEngineer:
         # TODO Add MLflow feature selection logging (Workshop 4)
         # Log the selection method and configuration (Selection method (selectkbest, rfe), Total features available before selection, Number of features selected, Target column name)
         if MLflow is not None:
-            MLflow.log_param('feature_selection_method', method)
-            MLflow.log_param('total_features_before_selection', X.shape[1])
-            if n_features is not None:
-                MLflow.log_param('number_of_features_selected', n_features)
-            MLflow.log_param('target_column', TARGET_COL)
-            MLflow.log_param('X_shape', X.shape)
-            MLflow.log_param('y_shape', y.shape)
+            # Add nested run for feature selection
+            with MLflow.start_run(nested=True):
+                MLflow.log_param('feature_selection_method', method)
+                MLflow.log_param('total_features_before_selection', X.shape[1])
+                if n_features is not None:
+                    MLflow.log_param('number_of_features_selected', n_features)
+                MLflow.log_param('target_column', TARGET_COL)
+                MLflow.log_param('X_shape', X.shape)
+                MLflow.log_param('y_shape', y.shape)
             
         if method == 'selectkbest':
             return self.select_features_selectkbest(X, y, n_features)

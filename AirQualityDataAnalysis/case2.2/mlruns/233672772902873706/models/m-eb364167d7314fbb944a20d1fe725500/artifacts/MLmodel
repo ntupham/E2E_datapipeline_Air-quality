@@ -1,0 +1,22 @@
+artifact_path: file:///home/b/Desktop/ds-toolkits-applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/mlruns/233672772902873706/models/m-eb364167d7314fbb944a20d1fe725500/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.12.11
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.7.2
+mlflow_version: 3.1.1
+model_id: m-eb364167d7314fbb944a20d1fe725500
+model_size_bytes: 1279
+model_uuid: m-eb364167d7314fbb944a20d1fe725500
+prompts: null
+run_id: 29d5309d69354c5dae7a2f6334a866e2
+utc_time_created: '2025-11-14 08:19:45.439650'

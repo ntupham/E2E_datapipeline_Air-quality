@@ -1,0 +1,15 @@
+creation_timestamp: 1763108305888
+current_stage: None
+deployment_job_state: null
+description: null
+last_updated_timestamp: 1763108305888
+model_id: m-156434a1702f4264afb11a5419b92b6e
+name: linear_selectkbest_15_final
+run_id: f20304fa5e1d4c47af4848644b1e81b9
+run_link: null
+source: models:/m-156434a1702f4264afb11a5419b92b6e
+status: READY
+status_message: null
+storage_location: file:///home/b/Desktop/ds-toolkits-applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/mlruns/233672772902873706/models/m-156434a1702f4264afb11a5419b92b6e/artifacts
+user_id: null
+version: 3

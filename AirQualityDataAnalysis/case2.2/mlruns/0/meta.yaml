@@ -1,6 +1,6 @@
-artifact_location: mlflow-artifacts:/0
-creation_time: 1761292222214
+artifact_location: file:///home/b/Desktop/ds-toolkits-applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/mlruns/0
+creation_time: 1763108054063
 experiment_id: '0'
-last_update_time: 1761292222214
+last_update_time: 1763108054063
 lifecycle_stage: active
 name: Default

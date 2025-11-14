@@ -1,0 +1,10 @@
+artifact_location: file:///home/b/Desktop/ds-toolkits-applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/mlruns/233672772902873706/models/m-888a1dc83d9e4073b37be7aab420ed4d/artifacts
+creation_timestamp: 1763108301556
+experiment_id: '233672772902873706'
+last_updated_timestamp: 1763108303766
+model_id: m-888a1dc83d9e4073b37be7aab420ed4d
+model_type: null
+name: model
+source_run_id: f20304fa5e1d4c47af4848644b1e81b9
+status: 2
+status_message: null

@@ -4,19 +4,138 @@ A machine learning pipeline for air quality prediction using time-series data wi
 
 ## Overview
 
-[Describe your project objectives and business context here]
+The goal of the project is to predict PM2.5 air pollution levels for cities across Africa using the authentic PM2.5 measurements (SO2, NO2, CO, O3, aerosol indices), cloud parameters, temporal patterns and geospatial features.
+The project implements Pandas, NumPy, Matplotlib, Seaborn and Scikit-learn; and support advanced models: XGBoost and LightGBM.
 
 ## Dataset Description
 
-[Provide details about your dataset:
-- Data source and collection period
-- Number of records and features
-- Key variables and their meanings
-- Data quality notes]
+- Data source and Collection period: 
+    + Satellite atmospheric data collected from multiples locations from cities acorss Africa.
+    + Period: 01/01/2023 - 26/02/2024
+- Number of records and features:
+    + Training set: 8071 records, 80 features
+    + Test set: 2783 records, 79 features (the model predicts the last missing feature: PM2.5)
+- Key variables:
+    + Target Variable:
+        * **pm2_5**: PM2.5 concentration (µg/m³)
+    + Temporal Features: These features capture seasonal, weekly, and daily pollution cycles.
+        * date
+        * hour
+    + Geographical Features: These variables help the model recognize pollution characteristics by geographic location.
+        * **site_latitude, site_longitude**: Station coordinates.
+        * **site_id**: Station ID.
+        * **country, city**: Country & city in Africa.
+    + Atmospheric Features: From satellite sensors:
+        * **Sulphur dioxide** (SO2): 10 variables
+        * **Carbon monoxide** (CO): 8 variables
+        * **Nitrogen dioxide** (NO2): 13 variables
+        * **Ozone** (O3): 10 variables
+        * **Formaldehyde** (HCHO): 9 variables
+        Including column density, slant density, cloud fraction, sensor angles, and solar angles. 
+    + Aerosol Features: Indicate the level of atmospheric dust other than PM2.5 (UV dust, aerosol layer height, etc.)
+        * **uvaerosollayerheight_sensor/solar_zenith/azimuth_angle**: UV aerosol index  
+        * **uvaerosollayerheight_aerosol_height / pressure / optical_depth**
+    + Cloud Condition Features: Clouds affect atmospheric measurements and may be related to meteorological behavior.
+        * cloud_cloud_fraction
+        * cloud_cloud_top_pressure / height
+        * cloud_cloud_base_pressure / height
+        * cloud_cloud_optical_depth
+        * cloud_surface_albedo
+        * cloud_sensor_, cloud_solar_
+- Data Quality notes: 
+    + **1. Variables with very high data missing rates (~95%)**: Variables in the **UV Aerosol Layer Height** set have a data missing rate of **94.71%**, including:
+        * Solar zenith/azimuth angle
+        * Sensor zenith/azimuth angle
+        * Aerosol optical depth
+        * Aerosol pressure
+        * Aerosol height
+    --> **Treatment Method:** This variable set is nearly unusable for analysis and should be removed.
+
+    + **2. Variables with high average data missing rates (60–62%)**: Variables related to **Nitrogen Dioxide (NO₂)** and **Sulphur Dioxide (SO₂)** have data missing rates of approximately **61%**, including:
+        * NO₂ column density (tropospheric/stratospheric/slant)
+        * Cloud fraction
+        * Sensor & solar angles
+        * SO₂ column density at different levels
+        * SO₂ cloud fraction
+    + **3. Group of variables with moderate data loss (45–50%)**: Variables in the **Formaldehyde (HCHO)** set are missing approximately **48.5%** of data, including:
+        * Tropospheric HCHO column density
+        * Cloud fraction
+        * Sensor/solar geometry
+    + **4. Group of variables with low average data missing (~45%)**: Variables in the **Carbon Monoxide (CO)** group are missing approximately **45%**, including:
+        * CO column density
+        * Cloud height
+        * H2O column density
+        * Sensor/solar angles
+    + **5. Variables with low data missing (~38%)**:
+        * **Cloud parameters** (cloud top/base pressure/height, cloud fraction, albedo, etc.).
+    + **6. Nearly complete variable set (1–2% missing)**: The **Ozone (O₃)** variables have a very low missing rate (1.39%), including:
+        * O3 column density (AMF, slant)
+        * Cloud fraction
+        * Sensor/solar angles
+    + **7. Most complete variable group (≈ 0% missing)**
+        * Variables belonging to the **UV Aerosol Index** are only missing **0.06%**, nearly complete.
+    --> **Treatment Method:** This variable set is treated by imputation.
 
 ## Project Structure
 
-[Describe your project organization here]
+airqualitydataanalysis/
+|
+├── case2.1/
+│   ├── data/
+|   |   ├── test.csv
+|   |   └── train.csv 
+|   |   
+│   └── notebook/
+|        └── air_quality_todo.ipynb 
+│
+├── case2.2/
+│   ├── mlruns/
+|   |   
+│   ├── notebooks/
+|   |     └── air_quality.ipynb 
+|   |
+|   ├── scripts/
+|   |     ├── crypto_utils.py
+|   |     ├── run_pipeline.py
+|   |     └── run_tests.py
+|   |
+|   ├── src/
+|   |   ├── pipeline
+|   |   |   ├── __init__.py
+|   |   |   ├── data_processor.py
+|   |   |   ├── evaluator.py
+|   |   |   ├── feature_engineer.py
+|   |   |   └── model_trainer.py
+|   |   |
+|   |   ├── utils
+|   |   |   ├── __init__.py
+|   |   |   ├── config.py
+|   |   |   ├── evaluation_utils.py
+|   |   |   ├── logger.py
+|   |   |   └── utils.py
+|   |   |
+|   |   └── __intit__.py
+|   |
+|   ├── tests/
+|   |   ├── __init__.py
+|   |   ├── conftest.py
+|   |   ├── test_data_processor.py
+|   |   ├── test_evaluator.py
+|   |   ├── test_feature_engineer.py
+|   |   └── test_model_trainer.py
+|   |
+|   ├── venv/
+|   |   ├── bin/
+|   |   ├── lib / python3.11 / site-packages
+|   |   ├── lib64 / python3.11 / site-packages
+|   |   └── pyvenv.cfg
+|   ├── .gitignore
+|   ├── instructor_public_key.pem
+|   ├── pyproject.toml
+|   ├── README.md
+|   ├── test_proof.json
+|   ├── test_results.json
+└── └── uv.lock
 
 ## Installation
 
@@ -44,12 +163,36 @@ uv run python scripts/run_pipeline.py --model linear --method rfe --n-features 1
 ```
 
 ### Advanced Models
+Implementing support advance models for advanced algorithms and optimization
 
-[Add your advanced models usage here]
+#### XGBoost Integration
+Gradient boosting framework optimized for speed and performance
+
+```bash
+uv run python scripts/run_pipeline.py --model xgboost
+```
+#### LightGBM Integration
+Microsoft’s efficient gradient boosting framework
+
+```bash
+uv run python scripts/run_pipeline.py --model lightgbm
+```
+#### GridSearchCV with Geographic Folds
+Hyperparameter Optimization by implementing Systematic hyperparameter search that respects city boundaries
+
+```bash
+# Optimization functionality  
+uv run python scripts/run_pipeline.py --model xgboost --optimize
+uv run python scripts/run_pipeline.py --model lightgbm --optimize
+```
 
 ### MLflow Experiment Tracking
+To track all experiments:
 
-[Add your MLflow usage here]
+```bash
+mlflow ui
+```
+
 
 ## Key Findings
 
@@ -59,6 +202,21 @@ uv run python scripts/run_pipeline.py --model linear --method rfe --n-features 1
 - Model performance comparisons
 - Business insights and recommendations]
 
+- Key patterns discovered in the data: Clear daily and weekly pollution cycles were observed.
+- Most important features for prediction:
+    + Geographic features significantly improve prediction accuracy due to differences of micro-environment features.
+    + Gas pollutants NO2, SO2, HCHO and O3 show strong correlations with PM2.5.
+    + Cloud-related variables influence sensor measurement quality, affecting model performance.
+- Model performance comparisons: Tree-based models (XGBoost/LightGBM) outperform linear approaches, especially with many non-linear features.
+- Business insights and recommendations: 
+    As the WHO Air Quality Guidelines (PM2.5), it is known the air quality is evaluated as:
+    + Good: 0-12 µg/m³
+    + Moderate: 12-35 µg/m³
+    + Unhealthy: 35-55 µg/m³
+    + Very Unhealthy: 55+ µg/m³
+
+    At the moment, the air quality after implementing our methodologies is 28.260 µg/m³ (the best result), inidicating that the air quality is as the moderate level. 
+
 ## Model Performance
 
 [Document your model results:
@@ -67,19 +225,115 @@ uv run python scripts/run_pipeline.py --model linear --method rfe --n-features 1
 - Feature importance rankings
 - Comparison between different models]
 
+- Performance metrics:
+    + Linear Model
+        * RMSE: 35.388
+        * R²: -2.080
+        * Features: 15
+        * Method: selectkbest
+        * Feature importance rankings: CO, NO2, location, O3, UV index
+
+    + XGBoost model
+        * RMSE: 28.260
+        * R²: 0.005
+        * Features: 15
+        * Method: selectkbest
+        * Feature importance rankings: CO, NO2, location, O3, UV index
+
+    + LightGBM
+        * RMSE: 28.511
+        * R²: -0.051
+        * Features: 15
+        * Method: selectkbest
+        * Feature importance rankings: CO, NO2, location, O3, UV index
+
+    
+- Cross-validation scores
+
+- Feature importance rankings
+
 ## Methodology
 
-[Describe your analytical approach:
-- Data preprocessing steps
-- Feature engineering strategy
-- Model selection rationale
-- Evaluation methodology]
+### **1. Data processing**
+Purpose: To ensure data quality and prevent information leakage in a geographically distributed air-quality dataset.
+
+- **Data Loading**: Training and testing datasets are loaded using configure paths. Basic dataset informations was logged including shape, column types, missing values.
+
+- **Handling Missing Value**
+    + Data are sorted by city and date to preserve temporal order.
+    + A forward fill followed by backward fill (ffill --> bfill) is applied to all numeric columns, ensuring temporal consistency within each geographic group.
+    + Missing values are processed for individual city seperatedly to avoid using information across unrelated locations.
+    + Remaining missing values are checked after imputation.
+
+- **Dropping High-Missing-Rate Columns**
+    + The missing threshold (70%) is defined.
+    + Columns are evaluated only on the training set to avoid target leakage.
+    + Dropped columns are removed from both train and test datasets to maintain alignment.
+
+- **Geographic Cross-Validation Folds**: To prevent data leakage between cities and to evaluate spatial generalisation, geographic cross-validation was implemented as following:
+    + GroupKFold is used, with each fold containing entire one city.
+    + A 'folds' column was added to the training set for subsequent model training and evaluation.
+
+### **2. Feature engineering**
+Purpose: To capture the multi-dimensional behavior of air quality.
+- **Temporal Feature Extraction**: From the temporal features, the following components were engineered to help capture seasonal, weekly, and diurnal pollution patterns:
+    + Year, month, quarter
+    + ISO week number
+    + Day of month, day of week
+    + Hour of day
+
+- **Geographic Feature Construction**: To let model learn site-specific pollution behaviors without relying on raw coordinates.
+    + A unique location identifier is generated by latitude and longitude.
+
+- **Categorical Encoding**: To make sure consistent categorical representation across train and test sets:
+    + Both sets are concatenated before encoding.
+    + 'LabelEncoder' is applied to string/object columns.
+
+- **Feature Selection**: Two methods are implemented in this project:
+    + **SelectKBest (f_regression)** using statistical tests to identify features with the strongest linear relationships to the target variable.
+    + **Recursive Feature Elimination (RFE)** using a linear model to take a different approach by iteratively training models and eliminating the least important features based on model coefficients.
+    + Both methods are finally logged with MLflow, including scores, selected features, and cross-validation performance. The purpose is to keep only the most informative features and reduce dimensionality, improve performance and training efficiency.
+
+### **3. Model selection**
+- **Baseline Model**: Linear Regression, providing a simple and interpretable benchmark.
+
+- **Advanced Tree-Based Models**
+    + **XGBoost** Regressor: able to capture nonlinear patterns and complex feature interactions.
+    + **LightGBM** Regressor: able to optimize for speed and high-dimensional data.
+
+- **Parameter Logging (MLflow)**
+    + During training:
+        * Model type
+        * Number of samples/features
+        * Hyperparameters
+    are automatically logged for experimental tracking and reproducibility.
+
+### **4. Evaluation**
+
+- **Cross-Validation Strategy**: To assess model generalization across different cities correctly:
+    + **GroupKFold** is implemented with cities as the grouping variable.
+
+- **Metrics**: Each fold is evaluated using:
+    + RMSE (primary metric)
+    + R²
+    The final performance is reported as mean ± std (standard deviation) across folds.
+
+- **Hyperparameter Optimization**
+    + **GridSearchCV** is implemented to tune hyperparameters while respecting geographic boundaries.
+    + The best model, parameters, and RMSE are recorded.
 
 ## Authors
 
 [Add team member names and task distribution:
-- **Student 1 Name**: [Specific tasks and contributions]
-- **Student 2 Name**: [Specific tasks and contributions]
+- **FAURIE Juliette**: [Specific tasks and contributions]
+- **PHAM Ngoc Thu Uyen**: [Specific tasks and contributions]
+- **POKHAREL Sushant**: [Specific tasks and contributions]
+
+In fact, team members have chosen to assign variable roles in order to ensure diversity of perspectives and give everyone a better overall view of the project. At this stage, the team worked individually then discussed together if they have any problems or after each main task to ensure they can understand, adapt and implement the technical and methodological terms, and be on-track from this course. The task distribution as above indicates the main role after having their individual own results and choosing the best way of implementation.
+
+* Note (Tasks):
+- Data preprocessing, feature engineering, model evaluation
+– Model training, hyperparameter tuning, MLflow integration, hyperparameter optimization, documentation
 
 Example:
 - **Alice Dupont**: Data preprocessing, feature engineering, model evaluation

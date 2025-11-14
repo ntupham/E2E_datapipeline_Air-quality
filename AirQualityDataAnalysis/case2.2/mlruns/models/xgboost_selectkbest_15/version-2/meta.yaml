@@ -1,16 +1,18 @@
-creation_timestamp: 1761299831310
+aliases: []
+creation_timestamp: 1763109286293
 current_stage: None
 deployment_job_state: null
 description: null
-last_updated_timestamp: 1761299831310
-model_id: m-2b54385eed1d42fca01b4dbce11f6b89
+last_updated_timestamp: 1763109286293
+metrics: null
+model_id: m-06b511f0dd19468bb15a1729f8b3e083
 name: xgboost_selectkbest_15
-run_id: 53f003079ad444d2990a8f268cc8cf89
+params: null
+run_id: 80798ccc6cee41ff8c3d84dba7008e83
 run_link: null
-source: models:/m-2b54385eed1d42fca01b4dbce11f6b89
+source: models:/m-06b511f0dd19468bb15a1729f8b3e083
 status: READY
 status_message: null
-storage_location: file:///mnt/c/Users/julie/Documents/IMT Atlantique 2A - Data Science/Data
-  Science Toolkit and Applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/mlruns/414311538700361524/models/m-2b54385eed1d42fca01b4dbce11f6b89/artifacts
+storage_location: file:///home/b/Desktop/ds-toolkits-applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/mlruns/233672772902873706/models/m-06b511f0dd19468bb15a1729f8b3e083/artifacts
 user_id: null
 version: 2

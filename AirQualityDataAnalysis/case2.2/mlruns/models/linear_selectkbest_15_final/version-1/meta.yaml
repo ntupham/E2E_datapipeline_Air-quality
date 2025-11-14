@@ -1,16 +1,15 @@
-creation_timestamp: 1761298654228
+creation_timestamp: 1763108059683
 current_stage: None
 deployment_job_state: null
 description: null
-last_updated_timestamp: 1761298654228
-model_id: m-a6e861be26bc40ccb0421bac2d250880
+last_updated_timestamp: 1763108059683
+model_id: m-5a6cac48ad86475689c499eca42f6993
 name: linear_selectkbest_15_final
-run_id: 8a251605b0924982a04ae40c933ace8e
+run_id: 86cd3733ad504bb98d3460adbd1a0be2
 run_link: null
-source: models:/m-a6e861be26bc40ccb0421bac2d250880
+source: models:/m-5a6cac48ad86475689c499eca42f6993
 status: READY
 status_message: null
-storage_location: file:///mnt/c/Users/julie/Documents/IMT Atlantique 2A - Data Science/Data
-  Science Toolkit and Applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/mlruns/414311538700361524/models/m-a6e861be26bc40ccb0421bac2d250880/artifacts
+storage_location: file:///home/b/Desktop/ds-toolkits-applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/mlruns/233672772902873706/models/m-5a6cac48ad86475689c499eca42f6993/artifacts
 user_id: null
 version: 1
