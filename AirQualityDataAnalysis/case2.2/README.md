@@ -203,15 +203,26 @@ mlflow ui
     + Cloud-related variables influence sensor measurement quality, affecting model performance.
 - Model performance comparisons: Tree-based models (XGBoost/LightGBM) outperform linear approaches, especially with many non-linear features.
 - Business insights and recommendations: 
-    As the WHO Air Quality Guidelines (PM2.5), it is known the air quality is evaluated as:
-    + Good: 0-12 µg/m³
-    + Moderate: 12-35 µg/m³
-    + Unhealthy: 35-55 µg/m³
-    + Very Unhealthy: 55+ µg/m³
 
-    At the moment, the air quality after implementing our methodologies is 28.260 µg/m³ (the best result), inidicating that the air quality is as the moderate level. According to AQI Technical Assistance Document, at this level of PM2.5, the air quality is considered acceptable, with the Air Quality Index (AQI) = 51-100. However, the results indicate that this situation may impact on the moderate health concern for a very small number of people who are sensitive to to consider reducing prolonged or heavy exertion.
-    
-    The primary **recommendation** is to alert some cautionary statements targeting to the most the most vulnerable individuals who are unusually sensitive people requiring to consider reducing prolonged or heavy exertion. For the general population, the results suggest that there are no specific cautionary statements since the Moderate category spans AQI 51–100, the caution is aimed only at unusually sensitive individuals.
+    + **Deployment and Model Selection**
+        * Model Selection Insight: The **XGBoost** model with **SelectKBest** method delivering the predicted result of the air quality PM2.5 as 28.260 µg/m³ (moderate category according to WHO Air Quality Guidelines) represents the best result achieved across all models test, showing superior [RMSE, R²] compared to others.
+        
+        * Deployment Decision: It is recommended to start the Phase 1 of Deployment. The model is stable and sufficient in performance in generating public caution statements.
+
+        * Actionable Recommendation: Considering to intergrate the model to the air quality alert system of cities across Africa as the team works in the next phase after the deployment to automate the caution statements if any. 
+
+    + **Business Interpretation**
+        * As the WHO Air Quality Guidelines (PM2.5), it is known the air quality is evaluated as:
+            + Good: 0-12 µg/m³
+            + Moderate: 12-35 µg/m³
+            + Unhealthy: 35-55 µg/m³
+            + Very Unhealthy: 55+ µg/m³
+
+        * Air Quality: At the moment, the air quality after implementing our methodologies is 28.260 µg/m³ (the best result), inidicating that the air quality is as the moderate level.
+        * Air Quality Index (AQI): According to AQI Technical Assistance Document, at this level of PM2.5, the air quality is considered acceptable, with the AQI = 51-100. However, the results indicate that this situation may impact on the moderate health concern for a very small number of people who are sensitive to to consider reducing prolonged or heavy exertion.
+        * Business Interpratation Recommendation: The primary **recommendation**:
+            + Alert some cautionary statements targeting to the most the most vulnerable individuals who are unusually sensitive people requiring to consider reducing prolonged or heavy exertion.
+            + For the general population, the results suggest that there are no specific cautionary statements since the Moderate category spans AQI 51–100. Besides, educating the public that the ultimate goal is to reach the Good air quality level is also recomended.
 
 ## Model Performance [Updating]
 
@@ -320,12 +331,11 @@ Purpose: To capture the multi-dimensional behavior of air quality.
 
 ## Authors [Updating]
 
-[Add team member names and task distribution:
 - **FAURIE Juliette**: [Specific tasks and contributions]
 - **PHAM Ngoc Thu Uyen**: [Specific tasks and contributions]
 - **POKHAREL Sushant**: [Specific tasks and contributions]
 
-In fact, team members have chosen to assign variable roles in order to ensure diversity of perspectives and give everyone a better overall view of the project. At this stage, the team worked individually then discussed together if they have any problems or after each main task to ensure they can understand, adapt and implement the technical and methodological terms, and be on-track from this course. The task distribution as above indicates the main role after having their individual own results and choosing the best way of implementation.
+In fact, team members have chosen to assign variable roles in order to ensure diversity of perspectives and give everyone a better overall view of the project. At this stage, the team worked individually then discussed if they have any problems or after each main task to ensure they can understand, adapt and implement the technical and methodological terms, and be on-track from this course. The task distribution as above indicates the main role after having their individual own results and choosing the best way of implementation.
 
 * Note (Tasks):
 - Data preprocessing, feature engineering, model evaluation
