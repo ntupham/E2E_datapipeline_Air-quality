@@ -1,0 +1,14 @@
+artifact_uri: file:///home/b/Desktop/ds-toolkits-applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/mlruns/233672772902873706/7de2aa271849406489583d3311e0a6b7/artifacts
+end_time: 1763113155277
+entry_point_name: ''
+experiment_id: '233672772902873706'
+lifecycle_stage: active
+run_id: 7de2aa271849406489583d3311e0a6b7
+run_name: bedecked-mule-381
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1763113155265
+status: 3
+tags: []
+user_id: b

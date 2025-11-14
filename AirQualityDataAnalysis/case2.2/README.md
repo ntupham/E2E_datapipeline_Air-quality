@@ -215,9 +215,11 @@ mlflow ui
     + Unhealthy: 35-55 µg/m³
     + Very Unhealthy: 55+ µg/m³
 
-    At the moment, the air quality after implementing our methodologies is 28.260 µg/m³ (the best result), inidicating that the air quality is as the moderate level. 
+    At the moment, the air quality after implementing our methodologies is 28.260 µg/m³ (the best result), inidicating that the air quality is as the moderate level. According to AQI Technical Assistance Document, at this level of PM2.5, the air quality is considered acceptable, with the Air Quality Index (AQI) = 51-100. However, the results indicate that this situation may impact on the moderate health concern for a very small number of people who are sensitive to to consider reducing prolonged or heavy exertion.
+    
+    The primary **recommendation** is to alert some cautionary statements targeting to the most the most vulnerable individuals who are unusually sensitive people requiring to consider reducing prolonged or heavy exertion. For the general population, the results suggest that there are no specific cautionary statements since the Moderate category spans AQI 51–100, the caution is aimed only at unusually sensitive individuals.
 
-## Model Performance
+## Model Performance [Updating]
 
 [Document your model results:
 - Performance metrics (RMSE, MAE, R²)
@@ -322,7 +324,7 @@ Purpose: To capture the multi-dimensional behavior of air quality.
     + **GridSearchCV** is implemented to tune hyperparameters while respecting geographic boundaries.
     + The best model, parameters, and RMSE are recorded.
 
-## Authors
+## Authors [Updating]
 
 [Add team member names and task distribution:
 - **FAURIE Juliette**: [Specific tasks and contributions]
