@@ -78,16 +78,9 @@ The project implements Pandas, NumPy, Matplotlib, Seaborn and Scikit-learn; and 
 
 ## Project Structure
 
+```bash
 airqualitydataanalysis/
 |
-├── case2.1/
-│   ├── data/
-|   |   ├── test.csv
-|   |   └── train.csv 
-|   |   
-│   └── notebook/
-|        └── air_quality_todo.ipynb 
-│
 ├── case2.2/
 │   ├── mlruns/
 |   |   
@@ -136,6 +129,7 @@ airqualitydataanalysis/
 |   ├── test_proof.json
 |   ├── test_results.json
 └── └── uv.lock
+```
 
 ## Installation
 
