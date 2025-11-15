@@ -190,12 +190,6 @@ mlflow ui
 
 ## Key Findings
 
-[Summarize your main analytical findings here:
-- Key patterns discovered in the data
-- Most important features for prediction
-- Model performance comparisons
-- Business insights and recommendations]
-
 - Key patterns discovered in the data: Clear daily and weekly pollution cycles were observed.
 - Most important features for prediction:
     + Geographic features significantly improve prediction accuracy due to differences of micro-environment features.
