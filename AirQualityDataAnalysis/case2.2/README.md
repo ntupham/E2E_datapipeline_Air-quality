@@ -326,8 +326,29 @@ Purpose: To capture the multi-dimensional behavior of air quality.
     The final performance is reported as mean ± std (standard deviation) across folds.
 
 - **Hyperparameter Optimization**
-    + **GridSearchCV** is implemented to tune hyperparameters while respecting geographic boundaries.
-    + The best model, parameters, and RMSE are recorded.
+    The optimization strategy focuses on **systematic hyperparameter tuning** for advanced gradient boosting models while strictly maintaining data integrity, especially against geographic data leakage. The core elements are shown as following:
+    
+    + **Core Method: GridSearchCV** The fundamental technique implemeted: **GridSearchCV**.
+        * **Purpose:** To search over a predefined set of hyperparameters to find the optimal configuration for a given model.
+        * **Target Algorithms:** To advance machine learning algorithms, specifically **XGBoost** and **LightGBM**.
+        * **Parameter Grids:** The default set of hyperparameters which is called *parameter grids* (`DEFAULT\_PARAM\_GRIDS`) configured in the utility files (`src/utils/config.py`) and define the space to search, to balance extensive exploration with computational efficiency.
+            * Some parameters included in these sets: `n\_estimators`, `max\_depth`, `learning\_rate`, `subsample`, and `colsample\_bytree`.
+
+    + **Geographic Integrity Constraint: Preventing Data Leakage**: Using **GroupKFold** as the implemented technique of this step.
+        * **Purpose:** To prevent data leakage, ensuring the resulting model generalizes realistically.
+        * **Geographic Cross-Validation:** Using **geographic cross-validation**.
+        * **Implementation:** Combining GridSearchCV with **GroupKFold** by implementing the method `hyperparameter\_optimization\_cv()`.
+        * **Why it Matters:** Using `GroupKFold` ensures that an entire city is included in either the training set or the set dataset, rather than being split between the two sets. This helps respect the geographical boundaries of each city, preventing the model from "memorizing" the specific characteristics of each location, thereby preserving geographical integrity and yielding more realistic evaluation results.
+
+    + **Implementation and Performance**: This optimization process is used for robusting implementation.
+        * **Component Location:** The core optimization function (`hyperparameter\_optimization\_cv()`) is implemented within the **Evaluator** component of the pipeline (`src/pipeline/evaluator.py`).
+        * **Scoring:** For minimizing error, the strategy uses `'neg\_root\_mean\_squared\_error'` scoring. Since GridSearchCV maximizes scores, the returned negative RMSE value must be converted back to a positive value for interpretability.
+        * **Efficiency:** To speed up the hyperparameter search, the implementation uses **parallel processing** by setting the `n\_jobs=-1` parameter during the `GridSearchCV` configuration, utilizing all available CPU cores.
+        * **Pipeline Integration:** The functionality is integrated such that optimization is user-controllable, through the `--optimize`. If optimization is requested but fails, the pipeline automatically falls back to standard cross-validation with default parameters.
+
+    + **When to Use**: In fact, the application of this optimization strategy depends on the scenario:
+        * **When to Optimize:** During initial model development, research phases, periodic retraining, or when model performance is critical for business outcomes.
+        * **When to Skip:** If real-time prediction requirements exist, computational resources are limited, or if current model performance is already satisfactory.
 
 ## Authors [Updating]
 
@@ -343,4 +364,4 @@ In fact, team members have chosen to assign variable roles in order to ensure di
 
 Example:
 - **Alice Dupont**: Data preprocessing, feature engineering, model evaluation
-- **Bob Martin**: Model training, hyperparameter optimization, documentation]
+- **Bob Martin**: Model training, hyperparameter optimization, documentation
