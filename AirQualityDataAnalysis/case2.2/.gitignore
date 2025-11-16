@@ -28,4 +28,5 @@ data/
 .DS_Store
 Thumbs.db
 mlruns/
+mlrun/
 AirQualityDataAnalysis/case2.2/mlrun/
