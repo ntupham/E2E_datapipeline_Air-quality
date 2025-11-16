@@ -165,43 +165,52 @@ class Evaluator:
             cv = KFold(n_splits=N_SPLITS, shuffle=True, random_state=RANDOM_STATE)
 
         fold_results = []
-        with mlflow.start_run(run_name=f"CV: {strategy}", nested=True) as run:
+        
+        # --- START: Core CV Logic (Always runs) ---
+        # TODO Perform cross-validation enumerating folds
+        # Split data
+        for fold, (train_idx, val_idx) in enumerate(cv.split(X, y, groups)):
+            # Train model
+            X_train, X_val = X.iloc[train_idx], X.iloc[val_idx]
+            y_train, y_val = y.iloc[train_idx], y.iloc[val_idx]
+            model.fit(X_train, y_train)
+            y_pred = model.predict(X_val)
+            # Predict
+            print(f"  Fold {fold + 1}/{N_SPLITS}")
+            # Calculate metrics and append to fold_results
+            metrics = self.calculate_metrics(y_val, y_pred)
+            fold_results.append(metrics)
+            # Logging
+            if logger.level >= LogLevel.NORMAL:
+                print(f"    RMSE={metrics['rmse']:.3f}, MAE={metrics['mae']:.3f}, R²={metrics['r2']:.3f}")
+        
+        
+        # Aggregate results
+        cv_results = {}
+        
+        # Enumerate metrics and calculate mean/std across folds
+        for metric in fold_results[0].keys():
+            values = [fold[metric] for fold in fold_results]
+            cv_results[f'{metric}_mean'] = np.mean(values)
+            cv_results[f'{metric}_std'] = np.std(values)
+        # --- END: Core CV Logic ---
 
-            # TODO Perform cross-validation enumerating folds
-            # Split data
-            for fold, (train_idx, val_idx) in enumerate(cv.split(X, y, groups)):
-                # Train model
-                X_train, X_val = X.iloc[train_idx], X.iloc[val_idx]
-                y_train, y_val = y.iloc[train_idx], y.iloc[val_idx]
-                model.fit(X_train, y_train)
-                y_pred = model.predict(X_val)
-                # Predict
-                print(f"  Fold {fold + 1}/{N_SPLITS}")
-                # Calculate metrics and append to fold_results
-                metrics = self.calculate_metrics(y_val, y_pred)
-                fold_results.append(metrics)
-                # Logging
-                if logger.level >= LogLevel.NORMAL:
-                    print(f"    RMSE={metrics['rmse']:.3f}, MAE={metrics['mae']:.3f}, R²={metrics['r2']:.3f}")
-            
-            
-            # Aggregate results
-            cv_results = {}
-            
-            # Enumerate metrics and calculate mean/std across folds
-            for metric in fold_results[0].keys():
-                values = [fold[metric] for fold in fold_results]
-                cv_results[f'{metric}_mean'] = np.mean(values)
-                cv_results[f'{metric}_std'] = np.std(values)
+
+        # --- START: Conditional MLflow Logic ---
+        # Only log to MLflow if a parent run is active
+        if mlflow.active_run():
+            with mlflow.start_run(run_name=f"CV: {strategy}", nested=True) as run:
                 
                 # TODO Add MLflow cross-validation metrics logging (Workshop 4)       
-                # Log cross-validation results (metrics only - must be numeric)
-                mlflow.log_metric(f'cv_{metric}_mean', cv_results[f'{metric}_mean'])
-                mlflow.log_metric(f'cv_{metric}_std', cv_results[f'{metric}_std'])
-            
-            # Log CV parameters ONCE within this nested run
-            mlflow.log_param('cv_n_splits', N_SPLITS)
-            mlflow.log_param('cv_strategy', strategy) 
+                # Log the aggregated cross-validation results
+                for metric in fold_results[0].keys():
+                    mlflow.log_metric(f'cv_{metric}_mean', cv_results[f'{metric}_mean'])
+                    mlflow.log_metric(f'cv_{metric}_std', cv_results[f'{metric}_std'])
+                
+                # Log CV parameters ONCE within this nested run
+                mlflow.log_param('cv_n_splits', N_SPLITS)
+                mlflow.log_param('cv_strategy', strategy) 
+        # --- END: Conditional MLflow Logic ---
 
         # Logging (outside the nested run block)
         if logger.level >= LogLevel.NORMAL:
@@ -210,7 +219,7 @@ class Evaluator:
         return cv_results
     
     
-    def hyperparameter_optimization_cv(self, model, param_grid, X, y, groups=None):
+    def hyperparameter_optimization(self, model, param_grid, X, y, groups=None):
         """
         Perform hyperparameter optimization using GridSearchCV with geographic cross-validation.
         

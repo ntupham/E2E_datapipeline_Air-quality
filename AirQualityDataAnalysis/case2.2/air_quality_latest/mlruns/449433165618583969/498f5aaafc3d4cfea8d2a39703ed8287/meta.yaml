@@ -1,0 +1,14 @@
+artifact_uri: file:///Users/sushantpokharel/Desktop/Deuxieme Sem/DS-Toolkit/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/air_quality_latest/mlruns/449433165618583969/498f5aaafc3d4cfea8d2a39703ed8287/artifacts
+end_time: 1763330898608
+entry_point_name: ''
+experiment_id: '449433165618583969'
+lifecycle_stage: active
+run_id: 498f5aaafc3d4cfea8d2a39703ed8287
+run_name: 'CV: GroupKFold'
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1763330898598
+status: 3
+tags: []
+user_id: sushantpokharel

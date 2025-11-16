@@ -1,0 +1,18 @@
+aliases: []
+creation_timestamp: 1763330916717
+current_stage: None
+deployment_job_state: null
+description: null
+last_updated_timestamp: 1763330916717
+metrics: null
+model_id: m-2ab1ad39582b46a497a110812235214a
+name: xgboost-features15-selectkbest
+params: null
+run_id: bc662bc38cfd4e2bac11b6630d8624d2
+run_link: null
+source: models:/m-2ab1ad39582b46a497a110812235214a
+status: READY
+status_message: null
+storage_location: file:///Users/sushantpokharel/Desktop/Deuxieme Sem/DS-Toolkit/DS-Toolkit-025/AirQualityDataAnalysis/case2.2/air_quality_latest/mlruns/449433165618583969/models/m-2ab1ad39582b46a497a110812235214a/artifacts
+user_id: null
+version: 3

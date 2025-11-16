@@ -8,6 +8,7 @@ Handles time-series data with geographical groupings properly.
 import pandas as pd
 import numpy as np
 from sklearn.model_selection import GroupKFold
+from sklearn.impute import SimpleImputer  
 
 from utils.config import (
     DATA_PATH, TRAIN_FILE, TEST_FILE, MISSING_THRESHOLD, 
@@ -68,23 +69,24 @@ class DataProcessor:
         - DataFrame with missing values filled
         """
         logger = get_logger()
-        logger.info("Forward-Backward Fill")
+        logger.info(f"Applying grouped forward/backward fill to {len(cols)} columns...")
         
         # TODO Sort by group and date to ensure proper temporal order
         sorted_df = df.sort_values(by=[group_col, date_col])
 
         # TODO Apply forward fill then backward fill for each col within each group
         for col in cols:
-            sorted_df[col] = sorted_df.groupby(group_col)[col].ffill().bfill()
+            if col in sorted_df.columns: # Safety check
+                sorted_df[col] = sorted_df.groupby(group_col)[col].ffill().bfill()
 
-        return df
+        return sorted_df
     
     def handle_missing_values(self, train_df, test_df):
         """
-        Handle missing values for time-series data with geographic groupings.
+        Handle missing values using a robust 2-step process.
         
-        Process both datasets city by city using forward-backward fill
-        within each geographic group.
+        1. Temporal Fill: Uses ffill/bfill grouped by city.
+        2. Global Fill: Uses SimpleImputer for any remaining NaNs.
         
         Args:
             train_df: Training DataFrame
@@ -108,19 +110,36 @@ class DataProcessor:
         train = train_df.copy()
         test = test_df.copy()
         
-        # TODO Process both datasets city by city
-        cities = train[CITY_COL].unique()
-        for city in cities:
-            logger.info(f"Processing city: {city}")
-        # Process training data for this city
-        train_city = train[train[CITY_COL] == city].copy()
-        train_city = self.forward_back_fill(train_city, train_city.columns.difference([CITY_COL, DATE_COL]), CITY_COL, DATE_COL)
-        train.update(train_city)
-    
-        # Process test data for this city
-        test_city = test[test[CITY_COL] == city].copy()
-        test_city = self.forward_back_fill(test_city, test_city.columns.difference([CITY_COL, DATE_COL]), CITY_COL, DATE_COL)
-        test.update(test_city)
+        # --- Step 1: Temporal (Grouped) Imputation ---
+        # Define columns to fill (all except keys)
+        cols_to_fill_train = train.columns.difference([CITY_COL, DATE_COL, 'folds', TARGET_COL]).tolist()
+        cols_to_fill_test = test.columns.difference([CITY_COL, DATE_COL]).tolist()
+        
+        # Also fill the target column in train, but separately
+        if TARGET_COL in train.columns:
+            train = self.forward_back_fill(train, [TARGET_COL], CITY_COL, DATE_COL)
+
+        logger.info("Applying Step 1: Grouped ffill/bfill...")
+        train = self.forward_back_fill(train, cols_to_fill_train, CITY_COL, DATE_COL)
+        test = self.forward_back_fill(test, cols_to_fill_test, CITY_COL, DATE_COL)
+
+        # --- Step 2: Global "Catch-all" Imputation ---
+        logger.info("Applying Step 2: Global median imputation for remaining NaNs...")
+        
+        # Define numeric features to impute (all numeric columns except target/folds)
+        numeric_features = train.select_dtypes(include=np.number).columns.difference([TARGET_COL, 'folds']).tolist()
+        
+        # Ensure test features match train features
+        numeric_features_test = [col for col in numeric_features if col in test.columns]
+
+        # Create and fit imputer ONLY on training data
+        imputer = SimpleImputer(strategy="median")
+        imputer.fit(train[numeric_features])
+        
+        # Transform train and test
+        train[numeric_features] = imputer.transform(train[numeric_features])
+        test[numeric_features_test] = imputer.transform(test[numeric_features_test])
+        
         # TODO Check remaining missing values
         final_missing_train = train.isnull().sum().sum()
         final_missing_test = test.isnull().sum().sum()
@@ -168,8 +187,7 @@ class DataProcessor:
 
             # TODO Drop from both datasets
             train = train_df.drop(columns=drop_cols)
-            test = test_df.drop(columns=drop_cols)
-            logger.success("Dropped high missing columns")
+            test = test_df.drop(columns=drop_cols, errors='ignore') # errors='ignore' is robust
             
         else:
             # TODO Copy original data if no columns to drop in order to maintain consistency with drop logic
@@ -210,8 +228,10 @@ class DataProcessor:
         
         # TODO Create city-based folds using GroupKFold and N_SPLITS configured in utils/config.py
         gkf = GroupKFold(n_splits=N_SPLITS)
+        
+        # Initialize folds column
+        df_with_folds['folds'] = -1
 
-        # The 'groups' parameter tells GroupKFold which samples belong to the same group defined in CITY_COL
         for fold, (train_idx, val_idx) in enumerate(gkf.split(df_with_folds, groups=df_with_folds[CITY_COL]), 1):
             df_with_folds.loc[val_idx, 'folds'] = fold
 
@@ -281,4 +301,3 @@ class DataProcessor:
         """
         self.load_data()
         return self.preprocess_data(**preprocessing_kwargs)
-
