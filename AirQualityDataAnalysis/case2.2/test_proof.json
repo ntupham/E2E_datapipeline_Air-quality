@@ -1,5 +1,4 @@
 {
-<<<<<<< HEAD
   "message": "{\"git_context\":{\"author_email\":\"spokharel95@gmail.com\",\"author_name\":\"gr8sushant\",\"commit_hash\":\"6f6dc60ece46e8368812fa2d74cafb0261cdad1a\"},\"test_summary\":{\"execution_time\":2.51,\"passed_tests\":5,\"success_rate\":100.0,\"total_tests\":5},\"timestamp\":\"2025-11-17T23:40:44.407806\",\"version\":\"1.0\"}",
   "message_hash": "m3gaI+8bEITUt3JQYgbrgQuXw6w6+GE0KgB7eaqN3Dw=",
   "test_results": {
@@ -46,40 +45,6 @@
         "passed": true,
         "status": "PASS"
       },
-=======
-  "message": "{\"git_context\":{\"author_email\":\"uyenpnt00@gmail.com\",\"author_name\":\"binphm20\",\"commit_hash\":\"3c5d883d0e5607d2aa4952416e5c3667bf44eebe\"},\"test_summary\":{\"execution_time\":2.89,\"passed_tests\":3,\"success_rate\":75.0,\"total_tests\":4},\"timestamp\":\"2025-11-14T10:27:48.692417\",\"version\":\"1.0\"}",
-  "message_hash": "jJtqEThQWtkm9dSJnL2J5F967KNKmYiRbfFv2HVUflc=",
-  "test_results": {
-    "execution_metadata": {
-      "timestamp": "2025-11-14T10:27:48.687277",
-      "execution_time_seconds": 2.89,
-      "runner_version": "Enhanced Test Runner v2.0",
-      "environment": {
-        "python_version": "3.12.11 (main, Sep 18 2025, 19:47:19) [Clang 20.1.4 ]",
-        "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
-        "working_directory": "/home/b/Desktop/ds-toolkits-applications/DS-Toolkit-025/AirQualityDataAnalysis/case2.2"
-      }
-    },
-    "test_summary": {
-      "total_tests": 4,
-      "passed_tests": 3,
-      "failed_tests": 1,
-      "success_rate": 75.0,
-      "test_modules": [
-        "feature_engineer",
-        "data_processor",
-        "model_trainer",
-        "evaluator"
-      ]
-    },
-    "detailed_results": {
-      "feature_engineer": true,
-      "data_processor": true,
-      "model_trainer": true,
-      "evaluator": false
-    },
-    "module_breakdown": {
->>>>>>> main
       "feature_engineer": {
         "passed": true,
         "status": "PASS"
@@ -87,33 +52,14 @@
       "data_processor": {
         "passed": true,
         "status": "PASS"
-<<<<<<< HEAD
-=======
-      },
-      "model_trainer": {
-        "passed": true,
-        "status": "PASS"
-      },
-      "evaluator": {
-        "passed": false,
-        "status": "FAIL"
->>>>>>> main
       }
     }
   },
   "git_info": {
-<<<<<<< HEAD
     "commit_hash": "6f6dc60ece46e8368812fa2d74cafb0261cdad1a",
     "author_name": "gr8sushant",
     "author_email": "spokharel95@gmail.com"
   },
   "timestamp": "2025-11-17T23:40:44.407806",
-=======
-    "commit_hash": "3c5d883d0e5607d2aa4952416e5c3667bf44eebe",
-    "author_name": "binphm20",
-    "author_email": "uyenpnt00@gmail.com"
-  },
-  "timestamp": "2025-11-14T10:27:48.692417",
->>>>>>> main
   "signature_placeholder": "INSTRUCTOR_SIGNATURE_REQUIRED"
 }

@@ -1,29 +1,9 @@
-<<<<<<< HEAD
-![Task 2.2 results](2.2_screenshot.png)
-
-=======
->>>>>>> main
 # Air Quality ML Pipeline
 
 A machine learning pipeline for air quality prediction using time-series data with geographic features.
 
 ## Overview
 
-<<<<<<< HEAD
-[Describe your project objectives and business context here]
-
-## Dataset Description
-
-[Provide details about your dataset:
-- Data source and collection period
-- Number of records and features
-- Key variables and their meanings
-- Data quality notes]
-
-## Project Structure
-
-[Describe your project organization here]
-=======
 The goal of the project is to predict PM2.5 air pollution levels for cities across Africa using the authentic PM2.5 measurements (SO2, NO2, CO, O3, aerosol indices), cloud parameters, temporal patterns and geospatial features.
 The project implements Pandas, NumPy, Matplotlib, Seaborn and Scikit-learn; and support advanced models: XGBoost and LightGBM.
 
@@ -150,7 +130,6 @@ airqualitydataanalysis/
 |   ├── test_results.json
 └── └── uv.lock
 ```
->>>>>>> main
 
 ## Installation
 
@@ -178,24 +157,6 @@ uv run python scripts/run_pipeline.py --model linear --method rfe --n-features 1
 ```
 
 ### Advanced Models
-<<<<<<< HEAD
-
-[Add your advanced models usage here]
-
-### MLflow Experiment Tracking
-
-[Add your MLflow usage here]
-
-## Key Findings
-
-[Summarize your main analytical findings here:
-- Key patterns discovered in the data
-- Most important features for prediction
-- Model performance comparisons
-- Business insights and recommendations]
-
-## Model Performance
-=======
 Implementing support advance models for advanced algorithms and optimization
 
 #### XGBoost Integration
@@ -258,7 +219,6 @@ mlflow ui
             + For the general population, the results suggest that there are no specific cautionary statements since the Moderate category spans AQI 51–100. Besides, educating the public that the ultimate goal is to reach the Good air quality level is also recomended.
 
 ## Model Performance [Updating]
->>>>>>> main
 
 [Document your model results:
 - Performance metrics (RMSE, MAE, R²)
@@ -266,25 +226,6 @@ mlflow ui
 - Feature importance rankings
 - Comparison between different models]
 
-<<<<<<< HEAD
-## Methodology
-
-[Describe your analytical approach:
-- Data preprocessing steps
-- Feature engineering strategy
-- Model selection rationale
-- Evaluation methodology]
-
-## Authors
-
-[Add team member names and task distribution:
-- **Student 1 Name**: [Specific tasks and contributions]
-- **Student 2 Name**: [Specific tasks and contributions]
-
-Example:
-- **Alice Dupont**: Data preprocessing, feature engineering, model evaluation
-- **Bob Martin**: Model training, hyperparameter optimization, documentation]
-=======
 - Performance metrics:
     + Linear Model
         * RMSE: 35.388
@@ -418,4 +359,3 @@ In fact, team members have chosen to assign variable roles in order to ensure di
 Example:
 - **Alice Dupont**: Data preprocessing, feature engineering, model evaluation
 - **Bob Martin**: Model training, hyperparameter optimization, documentation
->>>>>>> main
