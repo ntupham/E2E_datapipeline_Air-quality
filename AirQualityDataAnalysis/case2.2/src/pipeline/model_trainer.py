@@ -11,14 +11,29 @@ import joblib
 from sklearn.linear_model import LinearRegression, Ridge, Lasso
 
 # TODO Import additional models (Workshop 3)
-import xgboost as xgb
-from xgboost import XGBClassifier, XGBRegressor
+try:
+    import xgboost as xgb
+    XGBOOST_AVAILABLE = True
+except ImportError:
+    XGBOOST_AVAILABLE = False
 
-import lightgbm as lgb
-from lightgbm import LGBMClassifier, LGBMRegressor
+try:
+    import lightgbm as lgb
+    LIGHTGBM_AVAILABLE = True
+except ImportError:
+    LIGHTGBM_AVAILABLE = False
 
 # TODO Import MLflow (Workshop 4)
-import mlflow
+try:
+    import mlflow
+    try:
+        import mlflow.sklearn
+    except Exception:
+        pass
+    MLFLOW_AVAILABLE = True
+except ImportError:
+    mlflow = None
+    MLFLOW_AVAILABLE = False
 
 from utils.config import MODEL_TYPES, RANDOM_STATE, TARGET_COL, CITY_COL
 from .evaluator import Evaluator
@@ -46,26 +61,40 @@ class ModelTrainer:
         Create a model instance of the specified type.
         
         Args:
-            model_type: Type of model ('linear', ...)
+            model_type: Type of model ('linear', 'xgboost', 'lightgbm')
             **params: Model-specific parameters
             
         Returns:
             Initialized model instance
         """
-        if model_type not in MODEL_TYPES:
-            raise ValueError(f"Unknown model type: {model_type}. Available: {MODEL_TYPES}")
-        
-        # Create model instance based on model_type
         if model_type == 'linear':
             model = LinearRegression(**params)
+            
         # TODO Add XGBoost and LightGBM model creation (Workshop 3)
         elif model_type == 'xgboost':
-            model = XGBRegressor(random_state=RANDOM_STATE, **params)
+            default_params = {
+                'objective': 'reg:squarederror',
+                'random_state': RANDOM_STATE,
+                'n_estimators': 100,
+                'learning_rate': 0.1,
+                'max_depth': 6
+            }
+            default_params.update(params)
+            model = xgb.XGBRegressor(**default_params)
         elif model_type == 'lightgbm':
-            model = LGBMRegressor(random_state=RANDOM_STATE, **params)
+            default_params = {
+                'objective': 'regression',
+                'random_state': RANDOM_STATE,
+                'n_estimators': 100,
+                'learning_rate': 0.1,
+                'num_leaves': 31,
+                'verbose': -1
+            }
+            default_params.update(params)
+            model = lgb.LGBMRegressor(**default_params)
         else:
             raise ValueError(f"Unknown model type: {model_type}. Available: {MODEL_TYPES}")
-        
+
         return model
     
     def train_single_model(self, X, y, model_type='linear', **model_params):
@@ -85,14 +114,27 @@ class ModelTrainer:
         logger.substep(f"Training {model_type.title()} Model")
 
         # TODO Add MLflow parameter logging (Workshop 4)
+
+        # Check if MLflow run is active
+        if mlflow.active_run() is None and MLFLOW_AVAILABLE:
+            mlflow.start_run(run_name=f"{model_type}_training")
+            # Log: model_type, n_features, n_samples, and any model_params
+            mlflow.log_params({
+                "model_type": model_type,
+                "n_features": X.shape[1],
+                "n_samples": X.shape[0],
+                **model_params
+            })
+
+        # Create model
         model = self.create_model(model_type, **model_params)
-        
+
         # TODO Train the model
         model.fit(X, y)
         
         # TODO Store trained model
         self.trained_models[model_type] = model
-        
+
         # TODO Calculate training score
         train_score = model.score(X, y)
 
@@ -120,7 +162,7 @@ class ModelTrainer:
         
         # TODO Make predictions using model
         predictions = model.predict(X)
-        
+
         # Logging
         logger.success(f"Generated {len(predictions)} predictions")
         

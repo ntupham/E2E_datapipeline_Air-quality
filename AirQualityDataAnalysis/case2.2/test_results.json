@@ -19,7 +19,9 @@
       "evaluator",
       "model_trainer",
       "feature_engineer",
-      "data_processor"
+      "data_processor",
+      "model_trainer",
+      "evaluator"
     ]
   },
   "detailed_results": {
@@ -27,7 +29,9 @@
     "evaluator": true,
     "model_trainer": true,
     "feature_engineer": true,
-    "data_processor": true
+    "data_processor": true,
+    "model_trainer": true,
+    "evaluator": false
   },
   "module_breakdown": {
     "feature_engineer 2": {
@@ -49,6 +53,14 @@
     "data_processor": {
       "passed": true,
       "status": "PASS"
+    },
+    "model_trainer": {
+      "passed": true,
+      "status": "PASS"
+    },
+    "evaluator": {
+      "passed": false,
+      "status": "FAIL"
     }
   }
 }

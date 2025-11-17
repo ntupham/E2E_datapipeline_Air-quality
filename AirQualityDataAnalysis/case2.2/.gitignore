@@ -27,3 +27,7 @@ data/
 # OS files
 .DS_Store
 Thumbs.db
+mlruns/
+mlrun/
+AirQualityDataAnalysis/case2.2/mlrun/
+air_quality_latest/mlruns

@@ -6,14 +6,11 @@ Handles time-series data with geographical groupings properly.
 """
 
 import pandas as pd
-import numpy as np
 from sklearn.model_selection import GroupKFold
 from sklearn.impute import SimpleImputer  
 
-from utils.config import (
-    DATA_PATH, TRAIN_FILE, TEST_FILE, MISSING_THRESHOLD, 
-    N_SPLITS, TARGET_COL, CITY_COL, DATE_COL
-)
+from utils.config import DATA_PATH, TRAIN_FILE, TEST_FILE, MISSING_THRESHOLD
+from utils.config import N_SPLITS, TARGET_COL, CITY_COL, DATE_COL
 from utils.logger import get_logger
 
 
@@ -44,7 +41,6 @@ class DataProcessor:
         self.train_data = pd.read_csv(f"{DATA_PATH}/{TRAIN_FILE}")
         self.test_data = pd.read_csv(f"{DATA_PATH}/{TEST_FILE}")
         
-        
         # Logging
         with logger.indent():
             logger.dataframe_info(self.train_data, "Training data")
@@ -72,7 +68,7 @@ class DataProcessor:
         logger.info(f"Applying grouped forward/backward fill to {len(cols)} columns...")
         
         # TODO Sort by group and date to ensure proper temporal order
-        sorted_df = df.sort_values(by=[group_col, date_col])
+        df = df.sort_values(by=[group_col, date_col])
 
         # TODO Apply forward fill then backward fill for each col within each group
         for col in cols:
@@ -97,18 +93,26 @@ class DataProcessor:
         """
         logger = get_logger()
         logger.substep("Handling Missing Values")
-        
+
+        logger.info(f"Train columns: {train_df.columns.tolist()}")
+        logger.info(f"Test columns: {test_df.columns.tolist()}")
+
         # TODO Check initial missing values
         initial_missing_train = train_df.isnull().sum().sum()
         initial_missing_test = test_df.isnull().sum().sum()
-        
-        # Logging
-        with logger.indent():
-            logger.info(f"Initial missing values - Train: {initial_missing_train}, Test: {initial_missing_test}")
-        
+
         # TODO Make copies to avoid modifying originals
         train = train_df.copy()
         test = test_df.copy()
+
+        exclude_cols = [CITY_COL, DATE_COL]
+        
+        # Get numeric columns for train and test separately
+        train_numeric_cols = train.select_dtypes(include=['float64', 'int64']).columns.tolist()
+        train_numeric_cols = [col for col in train_numeric_cols if col not in exclude_cols]
+        
+        test_numeric_cols = test.select_dtypes(include=['float64', 'int64']).columns.tolist()
+        test_numeric_cols = [col for col in test_numeric_cols if col not in exclude_cols]
         
         # --- Step 1: Temporal (Grouped) Imputation ---
         # Define columns to fill (all except keys)
@@ -143,7 +147,7 @@ class DataProcessor:
         # TODO Check remaining missing values
         final_missing_train = train.isnull().sum().sum()
         final_missing_test = test.isnull().sum().sum()
-        
+
         # Logging
         with logger.indent():
             logger.info(f"Remaining missing values - Train: {final_missing_train}, Test: {final_missing_test}")
@@ -174,8 +178,7 @@ class DataProcessor:
         
         # TODO Find columns to drop based on training data
         threshold = MISSING_THRESHOLD
-        missing_pct = train_df.isnull().mean()
-        drop_cols = missing_pct[missing_pct > threshold].index.tolist()
+        drop_cols = train_df.isnull().mean()[train_df.isnull().mean() > threshold].index.tolist()
 
         if len(drop_cols) > 0:
             # Logging

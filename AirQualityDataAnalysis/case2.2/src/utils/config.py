@@ -58,11 +58,15 @@ N_FEATURES_RFE = 15
 # =============================================================================
 
 # Available model types
-# MODEL_TYPES = ["linear"]
+MODEL_TYPES = ["linear", "xgboost", "lightgbm"]
 
 # TODO Add XGBoost and LightGBM support (Workshop 3)
 # Available model types
-MODEL_TYPES = ["linear", "xgboost", "lightgbm",]
+MODEL_TYPE_NAMES = {
+    "linear": "LinearRegression",
+    "xgboost": "XGBoost",
+    "lightgbm": "LightGBM"
+}
 
 # Default hyperparameter grids for optimization
 DEFAULT_PARAM_GRIDS = {
@@ -92,8 +96,11 @@ RANDOM_STATE = 42
 # =============================================================================
 
 # TODO Add MLflow tracking configuration (Workshop 4)
+
+# Define experiment name and tracking URI following the existing pattern
 MLFLOW_EXPERIMENT_NAME = "air_quality_ml"
 MLFLOW_TRACKING_URI = "./mlruns"
+
 # TODO_END
 
 # =============================================================================
@@ -107,12 +114,3 @@ METRICS = ["rmse", "mae", "r2", "mape"]
 def get_data_file_path(filename):
     """Get full path to a data file."""
     return DATA_PATH / filename
-
-# =============================================================================
-# MLFLOW CONFIGURATION
-# =============================================================================
-
-# TODO Add MLflow tracking configuration (Workshop 4)
-MLFLOW_EXPERIMENT_NAME = "air_quality_ml"
-MLFLOW_TRACKING_URI = "./mlruns"
-# Define experiment name and tracking URI following the existing pattern
