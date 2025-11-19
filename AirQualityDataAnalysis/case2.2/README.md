@@ -199,7 +199,7 @@ mlflow ui
 - Business insights and recommendations: 
 
     + **Deployment and Model Selection**
-        * Model Selection Insight: The **XGBoost** model with **SelectKBest** method delivering the predicted result of the air quality PM2.5 as 28.260 µg/m³ (moderate category according to WHO Air Quality Guidelines) represents the best result achieved across all models test, showing superior [RMSE, R²] compared to others.
+        * Model Selection Insight: The **XGBoost** model with **SelectKBest** method delivering the predicted result of the air quality PM2.5 as 27.823 µg/m³ (moderate category according to WHO Air Quality Guidelines) represents the best result achieved across all models test, showing superior [RMSE, R²] compared to others.
         
         * Deployment Decision: It is recommended to start the Phase 1 of Deployment. The model is stable and sufficient in performance in generating public caution statements.
 
@@ -212,13 +212,13 @@ mlflow ui
             + Unhealthy: 35-55 µg/m³
             + Very Unhealthy: 55+ µg/m³
 
-        * Air Quality: At the moment, the air quality after implementing our methodologies is 28.260 µg/m³ (the best result), inidicating that the air quality is as the moderate level.
+        * Air Quality: At the moment, the air quality after implementing our methodologies is 27.823 µg/m³ (the best result), inidicating that the air quality is as the moderate level.
         * Air Quality Index (AQI): According to AQI Technical Assistance Document, at this level of PM2.5, the air quality is considered acceptable, with the AQI = 51-100. However, the results indicate that this situation may impact on the moderate health concern for a very small number of people who are sensitive to to consider reducing prolonged or heavy exertion.
         * Business Interpratation Recommendation: The primary **recommendation**:
             + Alert some cautionary statements targeting to the most the most vulnerable individuals who are unusually sensitive people requiring to consider reducing prolonged or heavy exertion.
             + For the general population, the results suggest that there are no specific cautionary statements since the Moderate category spans AQI 51–100. Besides, educating the public that the ultimate goal is to reach the Good air quality level is also recomended.
 
-## Model Performance [Updating]
+## Model Performance
 
 [Document your model results:
 - Performance metrics (RMSE, MAE, R²)
@@ -227,31 +227,49 @@ mlflow ui
 - Comparison between different models]
 
 - Performance metrics:
-    + Linear Model
-        * RMSE: 35.388
-        * R²: -2.080
-        * Features: 15
-        * Method: selectkbest
-        * Feature importance rankings: CO, NO2, location, O3, UV index
+    In this project, we evaluate 3 different models: **Linear Regression**, **XGBoost** and **LightGBM**. All of them are trained using a **4-fold Geographic Cross-Validation** to ensure the implementing model works well across locations.
 
-    + XGBoost model
-        * RMSE: 28.260
-        * R²: 0.005
-        * Features: 15
-        * Method: selectkbest
-        * Feature importance rankings: CO, NO2, location, O3, UV index
-
-    + LightGBM
-        * RMSE: 28.511
-        * R²: -0.051
-        * Features: 15
-        * Method: selectkbest
-        * Feature importance rankings: CO, NO2, location, O3, UV index
-
+    Here are **key metrics**:
+    * RMSE (Root Mean Squared Error): Lower is better
+    * MAE (Mean Absolute Error): Lower is better
+    * R² Score: Higher is better (indicating variance explained)
     
-- Cross-validation scores
+    | Model | Configuration | RMSE | MAE | CV $R^2$ | Train $R^2$ | Execution Time |
+    | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+    | **Linear Regression** | Baseline | 34.988 | 12.670 | -1.976 | 0.186 | ~2.2s |
+    | **XGBoost** | Default | 31.660 | 14.467 | -0.502 | **0.960** | ~2.7s |
+    | **LightGBM** | Default | 28.511 | 16.306 | -0.051 | N/A | ~0.9s |
+    | **LightGBM** | **Optimized** | **27.823** | **14.442** | **0.072** | N/A | ~90m |
+
+    As we can see, 
+    * **LightGBM (Optimized)** is the only model to achieve a positive average **CV $R^2$ = 0.072** and the lowest **RMSE = 27.823**, demonstrating the best performance among the tested models.
+    * **XGBoost** faces overfitting. While **Train $R^2$ = $0.960$** (almost perfect), the results on the validation set are very poor (**CV $R^2$ is negative**). This indicates that the model is memorizing the training data rather than learning general patterns.
+    * **Linear Regression** performed the worst, indicating that the relationship between the emission variables and PM2.5 is complex and nonlinear, which the linear model cannot capture.
+
+- Cross-validation results and Stability
+    * Cross-validation results show significant performance variation across folds, particularly between Fold 3:
+        * Folds 1, 2, and 4: RMSE is stably within the range [19.0 - 25.0]. 
+        * Fold 3 (Anomaly): RMSE surged above 50.0 across all models (Linear: 51.1, XGBoost: 56.3, LightGBM: 52.6). 
+
+    * Detailed analysis of Fold 3 on the best model (LightGBM Optimized): 
+        * Fold 1: $RMSE=13.685$, $R^2=0.090$
+        * Fold 2: $RMSE=25.065$, $R^2=-0.007$
+        * Fold 3: $RMSE=52.603$, $R^2=0.008$ (The cause of the decrease in average performance)
+        * Fold 4: $RMSE=19.939$, $R^2=0.198$
+
+    * The significant difference in Fold 3 shows that the data at the geographic location or time period in this Fold has a very different distribution compared to the rest.
 
 - Feature importance rankings
+
+    Based on `SelectKBest` (f_regression) scoring, we have the ranking table of feature importance:
+
+    | Rank | Feature Name | Importance Score | Description |
+    | :---: | :--- | :--- | :--- |
+    | 1 | `carbonmonoxide_co_column_number_density` | **1543.5** | Strongest chemical predictor |
+    | 2 | `nitrogendioxide_tropospheric_no2_column_number...` | 790.6 | NO2 in the troposphere |
+    | 3 | `nitrogendioxide_no2_column_number_density` | 783.3 | Total NO2 density |
+    | 4 | `nitrogendioxide_no2_slant_column_number_density` | 639.1 | NO2 slant measurement |
+    | 5 | `location` | 545.9 | Geographic identifier |
 
 ## Methodology
 
@@ -344,18 +362,10 @@ Purpose: To capture the multi-dimensional behavior of air quality.
         * **When to Optimize:** During initial model development, research phases, periodic retraining, or when model performance is critical for business outcomes.
         * **When to Skip:** If real-time prediction requirements exist, computational resources are limited, or if current model performance is already satisfactory.
 
-## Authors [Updating]
+## Authors
 
-- **FAURIE Juliette**: [Specific tasks and contributions]
-- **PHAM Ngoc Thu Uyen**: [Specific tasks and contributions]
-- **POKHAREL Sushant**: [Specific tasks and contributions]
+- **FAURIE Juliette**: Data Processing, Feature Engineering, Model Testing, Documentation
+- **PHAM Ngoc Thu Uyen**: Model Evaluation, Model Training, Model Testing, Documentation
+- **POKHAREL Sushant**: Hyperparameter Tuning, Hyperparameter Optimization, MLflow Integration, Documentation
 
 In fact, team members have chosen to assign variable roles in order to ensure diversity of perspectives and give everyone a better overall view of the project. At this stage, the team worked individually then discussed if they have any problems or after each main task to ensure they can understand, adapt and implement the technical and methodological terms, and be on-track from this course. The task distribution as above indicates the main role after having their individual own results and choosing the best way of implementation.
-
-* Note (Tasks):
-- Data preprocessing, feature engineering, model evaluation
-– Model training, hyperparameter tuning, MLflow integration, hyperparameter optimization, documentation
-
-Example:
-- **Alice Dupont**: Data preprocessing, feature engineering, model evaluation
-- **Bob Martin**: Model training, hyperparameter optimization, documentation
