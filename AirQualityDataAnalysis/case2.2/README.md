@@ -199,7 +199,7 @@ mlflow ui
 - Business insights and recommendations: 
 
     + **Deployment and Model Selection**
-        * Model Selection Insight: The **XGBoost** model with **SelectKBest** method delivering the predicted result of the air quality PM2.5 as 27.823 µg/m³ (moderate category according to WHO Air Quality Guidelines) represents the best result achieved across all models test, showing superior [RMSE, R²] compared to others.
+        * Model Selection Insight: The **LightGBM** model with **SelectKBest** method delivering the predicted result of the air quality PM2.5 as 27.823 µg/m³ (moderate category according to WHO Air Quality Guidelines) represents the best result achieved across all models test, showing superior [RMSE, R²] compared to others.
         
         * Deployment Decision: It is recommended to start the Phase 1 of Deployment. The model is stable and sufficient in performance in generating public caution statements.
 
