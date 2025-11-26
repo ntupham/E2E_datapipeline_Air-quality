@@ -1,17 +1,17 @@
-# Production-Ready ML Pipeline: African Air Quality Prediction ($\text{PM}_{2.5}$)
+# Production-Ready ML Pipeline: African Air Quality Prediction (PM2.5)
 
-A machine learning pipeline for air quality prediction using time-series data with geographic features, aligned with the Evaluation phase of the CRISP-DM framework.
+A machine learning pipeline for air quality prediction using time-series data with geographic features, aligned with the **Evaluation** phase of the **CRISP-DM** framework.
 
 ## 1. Context & Business Understanding
 
 ### Overview and Goal
 
-The goal of this project is to predict $\text{PM}_{2.5}$ air pollution levels for cities across Africa. The pipeline leverages authentic satellite measurements of gaseous pollutants, cloud parameters, temporal patterns, and geospatial features. The technical implementation utilizes standard libraries (Pandas, NumPy, Scikit-learn) and advanced models: **XGBoost** and **LightGBM**.
+The goal of this project is to predict PM2.5 air pollution levels for cities across Africa. The pipeline leverages authentic satellite measurements of gaseous pollutants, cloud parameters, temporal patterns, and geospatial features. The technical implementation utilizes standard libraries (Pandas, NumPy, Scikit-learn) and advanced models: **XGBoost** and **LightGBM**.
 
 ### Business Objective
 
 The primary focus is to transform raw environmental data into **actionable insights** suitable for public health policy.
-1. **Technical Objective**: Develop robust, non-linear models capable of estimating $\text{PM}_{2.5}$ concentration ($\mu\text{g}/\text{m}^3$) with minimal error.
+1. **Technical Objective**: Develop robust, non-linear models capable of estimating PM2.5 concentration (µg/m³) with minimal error.
 2. **Business Objective**: Provide reliable short-term forecasts to municipal authorities and health agencies to enable **timely public advisories** and inform targeted mitigation strategies.
 
 ## 2. Dataset Description
@@ -21,34 +21,33 @@ The primary focus is to transform raw environmental data into **actionable insig
 * **Data Source**: Satellite atmospheric data collected from multiple locations across Africa.
 * **Period**: 01/01/2023 - 26/02/2024.
 * **Training Set**: 8,071 records, 80 features.
-* **Test Set**: 2,783 records, 79 features ($\text{PM}_{2.5}$ is the missing target to predict).
+* **Test Set**: 2,783 records, 79 features (PM2.5 is the missing target to predict).
 
 ### Key Variables
 
 | Feature Type | Variables | Description | 
 | -------------- | -------------- | ------------------ |
-| **Target Variable** | $\text{pm}_{2.5}$ | $\text{PM}_{2.5}$ concentration ($\mu\text{g}/\text{m}^{3}$). |
-| **Temporal Features** | $\text{date}, \text{hour}$ | Capture seasonal, weekly, and daily pollution cycles. |
-| **Geographical Features** | $\text{site\_latitude}, \text{site\_longitude}, \text{site\_id}, \text{country}, \text{city}$ | Help the model recognize pollution characteristics by geographic location. |
-| **Atmospheric Features** | $\text{SO}_2$ (10 vars), $\text{CO}$ (8 vars), $\text{NO}_2$ (13 vars), $\text{O}_3$ (10 vars), $\text{HCHO}$ (9 vars) | Column density, slant density, cloud fraction, sensor/solar angles. |
-| **Cloud Features** | $\text{cloud\_cloud\_fraction}$, $\text{cloud\_surface\_albedo}$, etc. | Clouds affect atmospheric measurements and are related to meteorological behavior. |
-
+| **Target Variable** | PM2.5 | PM2.5 concentration (µg/m³). |
+| **Temporal Features** | date, hour | Capture seasonal, weekly, and daily pollution cycles. |
+| **Geographical Features** | site_latitude, site_longitude, site_id, country, city | Help the model recognize pollution characteristics by geographic location. |
+| **Atmospheric Features** | SO2 (10 vars), CO (8 vars), NO2 (13 vars), O3 (10 vars), HCHO (9 vars) | Column density, slant density, cloud fraction, sensor/solar angles. |
+| **Cloud Features** | cloud_cloud_fraction, cloud_surface_albedo, etc. | Clouds affect atmospheric measurements and are related to meteorological behavior. |
 ### Data Quality Notes and Missing Value Treatment Rationale
 
 | Missing Rate | Variable Group | Treatment Rationale (Applied in Data Processing)|
 | -------------- | -------------- | ------------------ |
-| **$\mathbf{\approx 95\%}$ ($\mathbf{94.71\%}$)** | UV Aerosol Layer Height | **Removed** (Columns with $>70\%$ missing values were dropped to prevent instability). |
-| **$\approx 61\%$** | $\text{NO}_2, \text{SO}_2$ | **Imputation** (Handled by $\text{ffill} \to \text{bfill}$ per city). |
-| **$\approx 48.5\%$** | $\text{Formaldehyde}$ ($\text{HCHO}$) | **Imputation** (Handled by $\text{ffill} \to \text{bfill}$ per city). |
-| **$\approx 45\%$** | $\text{Carbon Monoxide}$ ($\text{CO}$) | **Imputation** (Handled by $\text{ffill} \to \text{bfill}$ per city). |
-| **$\approx 1.4\%$ ($\mathbf{1.39\%}$)** | $\text{Ozone}$ ($\text{O}_3$) | **Imputation** (Handled by $\text{ffill} \to \text{bfill}$ per city). |
-| **$\approx 0\%$ ($\mathbf{0.06\%}$)** | UV Aerosol Index | **Imputation** (Nearly complete, handled by $\text{ffill} \to \text{bfill}$ per city). |
+| **≈95% (94.71%)** | UV Aerosol Layer Height | **Removed** (Columns with $>70\%$ missing values were dropped to prevent instability). |
+| **≈61%** | NO2, SO2 | **Imputation** (Handled by ffill to bfill per city). |
+| **≈48.5%** | Formaldehyde (HCHO) | **Imputation** (Handled by ffill to bfill per city). |
+| **≈45%** | Carbon Monoxide (CO) | **Imputation** (Handled by ffill to bfill per city). |
+| **≈1.4% (1.39%)** | Ozone (O3) | **Imputation** (Handled by ffill to bfill per city). |
+| **≈0% (0.06%)** | UV Aerosol Index | **Imputation** (Nearly complete, handled by ffill to bfill per city). |
 
 ## 3. Project Structure, Installation, and Usage
 
 ### 3.1. Project Structure
 
-The repository adheres to a robust, modular design for $\text{MLOps}$ readiness.
+The repository adheres to a robust, modular design for MLOps readiness.
 
 ```bash
 DS-Toolkit-025/
@@ -92,7 +91,7 @@ DS-Toolkit-025/
 
 ### 3.2. Installation and Verification
 
-The entire environment is managed using $\text{uv}$ for fast and reproducible setup.
+The entire environment is managed using uv for fast and reproducible setup.
 
 ```bash
 # Extract the project files and navigate to the root directory
@@ -114,7 +113,7 @@ uv run python scripts/run_tests.py --quick
 | **XGBoost Model** | uv run python scripts/run_pipeline.py --model xgboost | Runs the pipeline using the XGBoost regressor. |
 | **LightGBM Model** | uv run python scripts/run_pipeline.py --model lightgbm | Runs the pipeline using the LightGBM regressor. |
 | **Optimization** | uv run python scripts/run_pipeline.py --model lightgbm --optimize | Activates GridSearchCV with Geographic Folds. |
-| **MLflow Tracking** | mlflow ui | Launches the local $\text{MLflow}$ dashboard to view all experiment runs. |
+| **MLflow Tracking** | mlflow ui | Launches the local MLflow dashboard to view all experiment runs. |
 
 ## Methodology
 
@@ -122,15 +121,15 @@ uv run python scripts/run_tests.py --quick
 
 The data_processor.py module ensures data quality and integrity:
 1. **High-Missing-Rate Drop**: Columns exceeding the $70\%$ missing threshold were removed from both train and test sets.
-2. **City-Wise Imputation**: Data were sorted by city and date. A $\mathbf{\text{ffill} \to \text{bfill}}$ sequence was applied **separately for each city** to preserve temporal consistency and prevent the use of data across unrelated geographic locations.
+2. **City-Wise Imputation**: Data were sorted by city and date. A **ffill to bfill** sequence was applied **separately for each city** to preserve temporal consistency and prevent the use of data across unrelated geographic locations.
 3. **Geographic Cross-Validation Folds**: GroupKFold ($n=4$) was used, grouping data by city. This strategy is essential to prevent spatial data leakage, ensuring model evaluation reflects genuine generalization across different geographic micro-environments.
 
 ### 4.2. Feature Engineering
 
 The feature_engineer.py module captures the multi-dimensional nature of air quality:
-* **Temporal Features**: Extraction of year, month, quarter, $\text{ISO}$ week\_number, day\_of\_week, and hour\_of\_day to capture the observed **clear daily and weekly pollution cycles** and seasonal patterns.
+* **Temporal Features**: Extraction of year, month, quarter, ISO week\_number, day\_of\_week, and hour\_of\_day to capture the observed **clear daily and weekly pollution cycles** and seasonal patterns.
 * **Geographic Features**: Creation of a unique location identifier from coordinates to allow the model to learn site-specific pollution behaviors.
-* **Feature Selection**: SelectKBest ($\text{f\_regression}$) and Recursive Feature Elimination ($\text{RFE}$) were implemented. Both methods are logged in $\text{MLflow}$ to track performance based on dimensionality reduction.
+* **Feature Selection**: SelectKBest (f\_regression) and Recursive Feature Elimination (RFE) were implemented. Both methods are logged in MLflow to track performance based on dimensionality reduction.
 
 ### 4.3. Model Selection
 
@@ -141,9 +140,9 @@ The feature_engineer.py module captures the multi-dimensional nature of air qual
 
 The optimization process (evaluator.py) is designed for robustness against geographic data leakage.
 * **Core Method**: **GridSearchCV** is the fundamental technique used for systematic hyperparameter tuning of **XGBoost** and **LightGBM**.
-* **Parameter Grids**: Defined in src/utils/config.py (e.g., for $\text{LightGBM}$: $\text{max\_depth} \in [3, 5, 7]$, $\text{learning\_rate} \in [0.01, 0.1, 0.2]$) to balance exploration and computational load.
-* **Geographic Integrity Constraint**: $\text{GridSearchCV}$ is combined with **GroupKFold** (via hyperparameter\_optimization\_cv()). This ensures that the search respects city boundaries, preventing the model from "memorizing" local characteristics and yielding more realistic, generalizable evaluation results.
-* **Scoring & Efficiency**: The strategy uses $\text{'neg\_root\_mean\_squared\_error'}$ for optimization. Efficiency is ensured by utilizing parallel processing ($\text{n\_jobs}=-1$) across available CPU cores.
+* **Parameter Grids**: Defined in src/utils/config.py (e.g., for LightGBM: max\_depth \in [3, 5, 7], learning\_rate \in [0.01, 0.1, 0.2]) to balance exploration and computational load.
+* **Geographic Integrity Constraint**: GridSearchCV is combined with **GroupKFold** (via hyperparameter\_optimization\_cv()). This ensures that the search respects city boundaries, preventing the model from "memorizing" local characteristics and yielding more realistic, generalizable evaluation results.
+* **Scoring & Efficiency**: The strategy uses 'neg\_root\_mean\_squared\_error' for optimization. Efficiency is ensured by utilizing parallel processing (n\_jobs=-1) across available CPU cores.
 
 ## 5. Results & Interpretation
 
@@ -151,7 +150,7 @@ The optimization process (evaluator.py) is designed for robustness against geogr
 
 All models were trained and evaluated using 4-fold Geographic Cross-Validation.
 
-| Model | Configuration | $\text{RMSE}$ (mean) | $\text{MAE}$ (mean) | $\text{CV}\, R^2$ (mean) | $\text{Train}\, R^2$ | Execution Time |
+| Model | Configuration | RMSE (mean) | MAE (mean) | CV R² (mean) | Train R² | Execution Time |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Linear Regression** | Baseline | 34.988 | 12.670 | -1.976 |0.186 | ~2.2s |
 | **XGBoost** | Default | 31.660 | 14.467 | -0.502 | 0.960 | ~2.7s |
@@ -159,53 +158,52 @@ All models were trained and evaluated using 4-fold Geographic Cross-Validation.
 | **LightGBM** | **Optimized** | 27.823 | 14.442 | 0.072 | N/A | ~90m |
 
 **Key Findings**:
-1. **Best Performance**: The **Optimized LightGBM** model achieved the lowest $\text{RMSE}$ (**$\mathbf{27.823}$**) and was the only model with a positive average $\text{CV}\, R^2 = 0.072$, demonstrating the best spatial generalization.
-2. **Overfitting**: The default **XGBoost** model suffered severe overfitting ($\text{Train}\, R^2 = 0.960$ vs. negative $\text{CV}\, R^2$), which was successfully mitigated by the structured optimization in the LightGBM approach.
-3. **Non-Linearity**: The poor performance of Linear Regression confirms that the relationship between atmospheric variables and $\text{PM}_{2.5}$ is **complex and non-linear**.
+1. **Best Performance**: The **Optimized LightGBM** model achieved the lowest RMSE (**27.823**) and was the only model with a positive average CV R² = 0.072, demonstrating the best spatial generalization.
+2. **Overfitting**: The default **XGBoost** model suffered severe overfitting (Train R² = 0.960 vs. negative CV R²), which was successfully mitigated by the structured optimization in the LightGBM approach.
+3. **Non-Linearity**: The poor performance of Linear Regression confirms that the relationship between atmospheric variables and PM₂.₅ is **complex and non-linear**.
 
 ### 5.2. Cross-Validation Stability Analysis
 
-Detailed $\text{CV}$ results revealed significant variance across folds, indicating varying data distributions across cities/time periods.
-
-| Fold | $\text{RMSE}$ (LightGBM Optimized) | $\text{R}^2$ | Observation |
+Detailed CV results revealed significant variance across folds, indicating varying data distributions across cities/time periods.
+| Fold | RMSE (LightGBM Optimized) | R² | Observation |
 | :---: | :--- | :--- | :--- |
-| Fold 1 | $13.685$ | $0.090$ | Highly stable performance. |
-| Fold 2 | $25.065$ | $-0.007$ | Stable, but low explanatory power. |
-| Fold 3 (Anomaly) | $\mathbf{52.603}$ | $0.008$ | Anomaly: $\text{RMSE}$ surged above $\mathbf{50.0}$ across all models. |
-| Fold 4 | $19.939$ | $0.198$ | Best explanatory power.
+| Fold 1 | 13.685 | 0.090 | Highly stable performance. |
+| Fold 2 | 25.065 | -0.007 | Stable, but low explanatory power. |
+| Fold 3 (Anomaly) | **52.603** | 0.008 | Anomaly: RMSE surged above **50.0** across all models. |
+| Fold 4 | 19.939 | 0.198 | Best explanatory power. |
 
 * The significant difference in **Fold 3** shows that the data at that geographic location or time period has a **very different, likely noisier, distribution** compared to the rest, which lowered the overall average performance and requires future investigation.
 
 ### 5.3. Feature Importance Ranking
 
-Based on $\text{SelectKBest}$ ($\text{f\_regression}$) scoring, the dominant predictors are combustion-related pollutants and geographical tags.
+Based on SelectKBest (f_regression) scoring, the dominant predictors are combustion-related pollutants and geographical tags.
 
 | Rank | Feature Name | Importance Score | Description | 
 | :---: | :--- | :--- | :--- |
-| 1 | $\text{carbonmonoxide\_co\_column\_number\_density}$ |$\mathbf{1543.5}$ | Strongest chemical predictor (Tracer of incomplete combustion). |
-| 2-4 | $\text{nitrogendioxide}$ variables | $\approx 600 - 800$ | Primary indicators of vehicular and industrial activity.
-| 5 | $\text{location}$ | $545.9$ | Geographic identifier; confirms micro-environment features are crucial for prediction accuracy.
+| 1 | carbonmonoxide_co_column_number_density |**1543.5** | Strongest chemical predictor (Tracer of incomplete combustion). |
+| 2-4 | nitrogendioxide variables | approximately 600 - 800 | Primary indicators of vehicular and industrial activity.
+| 5 | location | 545.9 | Geographic identifier; confirms micro-environment features are crucial for prediction accuracy.
 
 ## 6. Business Impact & Recommendations
 
 ### 6.1. Deployment and Model Selection
 
-The best-predicted $\text{PM}_{2.5}$ result ($\text{RMSE}=\mathbf{27.823\, \mu\text{g}/\text{m}^3}$) is contextualized using $\text{WHO}$ Air Quality Guidelines.
+The best-predicted PM2.5 result (RMSE=27.823 µg/m³) is contextualized using WHO Air Quality Guidelines.
 
 | WHO Air Quality Guidelines (PM2.5​) | Health Evaluation |
 | :---  | :--- |
-| $0-12\, \mu\text{g}/\text{m}^3$ | Good |
-| $\mathbf{12-35\, \mu\text{g}/\text{m}^3}$ | Moderate (Our Result: $27.823\, \mu\text{g}/\text{m}^3$) |
-| $35-55\, \mu\text{g}/\text{m}^3$ | Unhealthy |
+| 0-12 µg/m³ | Good |
+| 12-35 µg/m³ | Moderate (Our Result: 27.823 µg/m³) |
+| 35-55 µg/m³ | Unhealthy |
 
-* **Model Selection Insight**: The **Optimized LightGBM** model, delivering $27.823\, \mu\text{g}/\text{m}^3$, represents the best trade-off between speed and accuracy.
+* **Model Selection Insight**: The **Optimized LightGBM** model, delivering 27.823 µg/m³, represents the best trade-off between speed and accuracy.
 * **Deployment Decision**: It is recommended to initiate **Phase 1 of Deployment**. The model is stable and sufficient in performance for generating essential public caution statements.
 
 ### 6.2. Actionable Recommendations
 
 | Focus Area | Interpretation | Actionable Recommendation |
 |------------|----------------|---------------------------|
-| **Public Health Alert** | The Moderate level ($\text{AQI}=51-100$) indicates acceptable quality, but a moderate health concern for sensitive individuals. | Issue **cautionary statements targeted** at the most vulnerable individuals, advising them to **consider reducing prolonged or heavy exertion**. |
+| **Public Health Alert** | The Moderate level (AQI=51-100) indicates acceptable quality, but a moderate health concern for sensitive individuals. | Issue **cautionary statements targeted** at the most vulnerable individuals, advising them to **consider reducing prolonged or heavy exertion**. |
 | **Operational Integration** | The model is ready for continuous use. | Integrate the model into the air quality alert system of cities across Africa to **automate caution statements** and alerts in the next phase. |
 | **Future Refinement** | The Fold 3 anomaly indicates potential issues with data quality or external factors in that city/time period. | Prioritize efforts to gather more localized meteorological data (temperature, wind) for the anomaly city to further strengthen model robustness. |
 
