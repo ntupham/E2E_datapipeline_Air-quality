@@ -1,4 +1,4 @@
-# Production-Ready ML Pipeline: African Air Quality Prediction (PM2.5)
+# Production-Ready ML Pipeline: African Air Quality Prediction (PM₂.₅)
 
 A machine learning pipeline for air quality prediction using time-series data with geographic features, aligned with the **Evaluation** phase of the **CRISP-DM** framework.
 
@@ -6,12 +6,12 @@ A machine learning pipeline for air quality prediction using time-series data wi
 
 ### Overview and Goal
 
-The goal of this project is to predict PM2.5 air pollution levels for cities across Africa. The pipeline leverages authentic satellite measurements of gaseous pollutants, cloud parameters, temporal patterns, and geospatial features. The technical implementation utilizes standard libraries (Pandas, NumPy, Scikit-learn) and advanced models: **XGBoost** and **LightGBM**.
+The goal of this project is to predict PM₂.₅ air pollution levels for cities across Africa. The pipeline leverages authentic satellite measurements of gaseous pollutants, cloud parameters, temporal patterns, and geospatial features. The technical implementation utilizes standard libraries (Pandas, NumPy, Scikit-learn) and advanced models: **XGBoost** and **LightGBM**.
 
 ### Business Objective
 
 The primary focus is to transform raw environmental data into **actionable insights** suitable for public health policy.
-1. **Technical Objective**: Develop robust, non-linear models capable of estimating PM2.5 concentration (µg/m³) with minimal error.
+1. **Technical Objective**: Develop robust, non-linear models capable of estimating PM₂.₅ concentration (µg/m³) with minimal error.
 2. **Business Objective**: Provide reliable short-term forecasts to municipal authorities and health agencies to enable **timely public advisories** and inform targeted mitigation strategies.
 
 ## 2. Dataset Description
@@ -21,22 +21,23 @@ The primary focus is to transform raw environmental data into **actionable insig
 * **Data Source**: Satellite atmospheric data collected from multiple locations across Africa.
 * **Period**: 01/01/2023 - 26/02/2024.
 * **Training Set**: 8,071 records, 80 features.
-* **Test Set**: 2,783 records, 79 features (PM2.5 is the missing target to predict).
+* **Test Set**: 2,783 records, 79 features (PM₂.₅ is the missing target to predict).
 
 ### Key Variables
 
 | Feature Type | Variables | Description | 
 | -------------- | -------------- | ------------------ |
-| **Target Variable** | PM2.5 | PM2.5 concentration (µg/m³). |
+| **Target Variable** | PM₂.₅ | PM₂.₅ concentration (µg/m³). |
 | **Temporal Features** | date, hour | Capture seasonal, weekly, and daily pollution cycles. |
 | **Geographical Features** | site_latitude, site_longitude, site_id, country, city | Help the model recognize pollution characteristics by geographic location. |
 | **Atmospheric Features** | SO2 (10 vars), CO (8 vars), NO2 (13 vars), O3 (10 vars), HCHO (9 vars) | Column density, slant density, cloud fraction, sensor/solar angles. |
 | **Cloud Features** | cloud_cloud_fraction, cloud_surface_albedo, etc. | Clouds affect atmospheric measurements and are related to meteorological behavior. |
+
 ### Data Quality Notes and Missing Value Treatment Rationale
 
 | Missing Rate | Variable Group | Treatment Rationale (Applied in Data Processing)|
 | -------------- | -------------- | ------------------ |
-| **≈95% (94.71%)** | UV Aerosol Layer Height | **Removed** (Columns with $>70\%$ missing values were dropped to prevent instability). |
+| **≈95% (94.71%)** | UV Aerosol Layer Height | **Removed** (Columns with >70% missing values were dropped to prevent instability). |
 | **≈61%** | NO2, SO2 | **Imputation** (Handled by ffill to bfill per city). |
 | **≈48.5%** | Formaldehyde (HCHO) | **Imputation** (Handled by ffill to bfill per city). |
 | **≈45%** | Carbon Monoxide (CO) | **Imputation** (Handled by ffill to bfill per city). |
@@ -108,8 +109,8 @@ uv run python scripts/run_tests.py --quick
 
 | Action | Command | Functionality | 
 | -------------- | -------------- | ------------------ |
-| **Basic Pipeline Run** | uv run python scripts/run_pipeline.py$ | Runs with default model and configuration. |
-| **Feature Selection** | uv run python scripts/run_pipeline.py --model linear --method rfe --n-features 15 | Executes Linear Regression using $\text{RFE}$ to select the top 15 features. |
+| **Basic Pipeline Run** | uv run python scripts/run_pipeline.py | Runs with default model and configuration. |
+| **Feature Selection** | uv run python scripts/run_pipeline.py --model linear --method rfe --n-features 15 | Executes Linear Regression using RFE to select the top 15 features. |
 | **XGBoost Model** | uv run python scripts/run_pipeline.py --model xgboost | Runs the pipeline using the XGBoost regressor. |
 | **LightGBM Model** | uv run python scripts/run_pipeline.py --model lightgbm | Runs the pipeline using the LightGBM regressor. |
 | **Optimization** | uv run python scripts/run_pipeline.py --model lightgbm --optimize | Activates GridSearchCV with Geographic Folds. |
@@ -120,9 +121,9 @@ uv run python scripts/run_tests.py --quick
 ### 4.1. Data Processing and Leakage Prevention
 
 The data_processor.py module ensures data quality and integrity:
-1. **High-Missing-Rate Drop**: Columns exceeding the $70\%$ missing threshold were removed from both train and test sets.
+1. **High-Missing-Rate Drop**: Columns exceeding the >70% missing threshold were removed from both train and test sets.
 2. **City-Wise Imputation**: Data were sorted by city and date. A **ffill to bfill** sequence was applied **separately for each city** to preserve temporal consistency and prevent the use of data across unrelated geographic locations.
-3. **Geographic Cross-Validation Folds**: GroupKFold ($n=4$) was used, grouping data by city. This strategy is essential to prevent spatial data leakage, ensuring model evaluation reflects genuine generalization across different geographic micro-environments.
+3. **Geographic Cross-Validation Folds**: GroupKFold (n=4) was used, grouping data by city. This strategy is essential to prevent spatial data leakage, ensuring model evaluation reflects genuine generalization across different geographic micro-environments.
 
 ### 4.2. Feature Engineering
 
@@ -140,9 +141,9 @@ The feature_engineer.py module captures the multi-dimensional nature of air qual
 
 The optimization process (evaluator.py) is designed for robustness against geographic data leakage.
 * **Core Method**: **GridSearchCV** is the fundamental technique used for systematic hyperparameter tuning of **XGBoost** and **LightGBM**.
-* **Parameter Grids**: Defined in src/utils/config.py (e.g., for LightGBM: max\_depth \in [3, 5, 7], learning\_rate \in [0.01, 0.1, 0.2]) to balance exploration and computational load.
-* **Geographic Integrity Constraint**: GridSearchCV is combined with **GroupKFold** (via hyperparameter\_optimization\_cv()). This ensures that the search respects city boundaries, preventing the model from "memorizing" local characteristics and yielding more realistic, generalizable evaluation results.
-* **Scoring & Efficiency**: The strategy uses 'neg\_root\_mean\_squared\_error' for optimization. Efficiency is ensured by utilizing parallel processing (n\_jobs=-1) across available CPU cores.
+* **Parameter Grids**: Defined in src/utils/config.py (e.g., for LightGBM: max_depth in [3, 5, 7], learning_rate in [0.01, 0.1, 0.2]) to balance exploration and computational load.
+* **Geographic Integrity Constraint**: GridSearchCV is combined with **GroupKFold** (via hyperparameter_optimization_cv()). This ensures that the search respects city boundaries, preventing the model from "memorizing" local characteristics and yielding more realistic, generalizable evaluation results.
+* **Scoring & Efficiency**: The strategy uses 'neg_root_mean_squared_error' for optimization. Efficiency is ensured by utilizing parallel processing (n_jobs=-1) across available CPU cores.
 
 ## 5. Results & Interpretation
 
@@ -188,9 +189,9 @@ Based on SelectKBest (f_regression) scoring, the dominant predictors are combust
 
 ### 6.1. Deployment and Model Selection
 
-The best-predicted PM2.5 result (RMSE=27.823 µg/m³) is contextualized using WHO Air Quality Guidelines.
+The best-predicted PM₂.₅ result (RMSE=27.823 µg/m³) is contextualized using WHO Air Quality Guidelines.
 
-| WHO Air Quality Guidelines (PM2.5​) | Health Evaluation |
+| WHO Air Quality Guidelines (PM₂.₅​) | Health Evaluation |
 | :---  | :--- |
 | 0-12 µg/m³ | Good |
 | 12-35 µg/m³ | Moderate (Our Result: 27.823 µg/m³) |
