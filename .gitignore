@@ -9,9 +9,6 @@ __pycache__/
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
 
-# Data files (exclude for students)
-data/
-
 # Model files
 *.pkl
 *.pickle
