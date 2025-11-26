@@ -199,7 +199,7 @@ All models were trained and evaluated using 4-fold Geographic Cross-Validation.
 | **LightGBM** | **Optimized** | 27.823 | 14.442 | 0.072 | N/A | ~54m 24.9s |
 
 **Key Findings**:
-1. **Best Performance**: The **Optimized LightGBM** model achieved one of the lowest RMSE (**27.823**) and was a top-performing model with a positive average CV R² = 0.072, demonstrating the best spatial generalization.
+1. **Best Performance:** While the **Optimized XGBoost** model recorded the absolute lowest RMSE (**27.702**), the **Optimized LightGBM** model was selected as the best overall performer due to a superior trade-off in error metrics. It achieved a slightly higher R² (0.072) and, critically, a lower **Mean Absolute Error (MAE) (14.442)**. Given the project's public health focus, the lower MAE ensures a more consistent magnitude of prediction error across all cities, making the LightGBM the most reliable choice for robust spatial generalization.
 2. **Overfitting**: The default **XGBoost** model suffered severe overfitting (Train R² = 0.960 vs. negative CV R²), which was successfully mitigated by the structured optimization in the LightGBM approach.
 3. **Non-Linearity**: The poor performance of Linear Regression confirms that the relationship between atmospheric variables and PM₂.₅ is **complex and non-linear**.
 
