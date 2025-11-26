@@ -115,16 +115,18 @@ class Evaluator:
             cv_results[f'{metric}_std'] = np.std(values)
         
         # TODO Add MLflow cross-validation metrics logging (Workshop 4) 
-        if MLflow is not None:  
-            # Log cross-validation results (metrics only - must be numeric)
-            for key, value in cv_results.items():
-                MLflow.log_metric(f'cv_{key}', value)
-            # Add additional CV metadata (metrics only - must be numeric)
-            MLflow.log_param('cv_sample_size', X.shape[0])
-            MLflow.log_param('cv_fold_count', N_SPLITS)
+        if MLflow is not None: 
+            # --- FIX: Start a nested run to prevent parameter collision in tests ---
+            with MLflow.start_run(nested=True):
+                # Log cross-validation results (metrics only - must be numeric)
+                for key, value in cv_results.items():
+                    MLflow.log_metric(f'cv_{key}', value)
+                # Add additional CV metadata (metrics only - must be numeric)
+                MLflow.log_param('cv_sample_size', X.shape[0])
+                MLflow.log_param('cv_fold_count', N_SPLITS)
 
-            # Log the CV strategy as a parameter (not metric)
-            MLflow.log_param('cv_strategy', 'GroupKFold' if groups is not None else 'KFold')
+                # Log the CV strategy as a parameter (not metric)
+                MLflow.log_param('cv_strategy', 'GroupKFold' if groups is not None else 'KFold')
 
         # Logging
         logger.success(f"Cross-validation completed for {model.__class__.__name__}.", LogLevel.NORMAL)
@@ -189,4 +191,3 @@ class Evaluator:
             print(f"  Best parameters: {best_params}")
         
         return best_model, best_params, best_score
-
