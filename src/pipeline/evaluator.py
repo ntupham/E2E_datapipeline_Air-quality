@@ -141,24 +141,10 @@ class Evaluator:
     def hyperparameter_optimization_cv(self, model, param_grid, X, y, groups=None):
         """
         Perform hyperparameter optimization using GridSearchCV with geographic cross-validation.
-        
-        This method combines GridSearchCV with GroupKFold to ensure that entire cities
-        are either in training OR validation during hyperparameter search, preventing data leakage.
-        
-        Args:
-            model: Scikit-learn model to optimize
-            param_grid: Dictionary of hyperparameters to search
-            X: Feature matrix
-            y: Target variable
-            groups: Grouping variable for GroupKFold (e.g., cities)
-            
-        Returns:
-            Tuple of (best_model, best_params, best_score)
+        ...
         """
         logger = get_logger()
         logger.info(f"Optimizing hyperparameters for {model.__class__.__name__}...", LogLevel.NORMAL)
-        
-        # TODO Add hyperparameter optimization with geographic cross-validation (Workshop 3)
         
         # Set up cross-validation strategy
         if groups is not None:
@@ -190,4 +176,21 @@ class Evaluator:
         if logger.level >= LogLevel.NORMAL:
             print(f"  Best parameters: {best_params}")
         
+        # --- FIX: Log the best model as an artifact (Model Versioning) ---
+        if MLflow is not None:
+            # Dynamically import the required flavor if possible, falling back to sklearn
+            # NOTE: If this fails, the user should ensure 'import mlflow.sklearn' is at the top of evaluator.py
+            try:
+                import mlflow.sklearn
+                
+                # Log the best model under the standard 'model' artifact path
+                mlflow.sklearn.log_model(
+                    sk_model=best_model,
+                    artifact_path="model",
+                )
+                logger.success("Best model logged as MLflow artifact.", LogLevel.NORMAL)
+            except Exception as e:
+                logger.error(f"Error logging model to MLflow: {e}", LogLevel.NORMAL)
+        # --- END FIX ---
+
         return best_model, best_params, best_score

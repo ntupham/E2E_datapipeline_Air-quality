@@ -1,10 +1,10 @@
 {
-  "message": "{\"git_context\":{\"author_email\":\"juliette.faurie@imt-atlantique.net\",\"author_name\":\"Juliette Faurie\",\"commit_hash\":\"d05e1f67b260131fe9268bb0a5fcbe860da66319\"},\"test_summary\":{\"execution_time\":32.45,\"passed_tests\":4,\"success_rate\":100.0,\"total_tests\":4},\"timestamp\":\"2025-11-26T20:26:29.167747\",\"version\":\"1.0\"}",
-  "message_hash": "4I9b2jdCVzMhAlessnp+bqKLgTDjta0aJl6+nk3NiMU=",
+  "message": "{\"git_context\":{\"author_email\":\"juliette.faurie@imt-atlantique.net\",\"author_name\":\"Juliette Faurie\",\"commit_hash\":\"0287c259ece3103cbaf03dbdf91dc6200d0a40b5\"},\"test_summary\":{\"execution_time\":32.42,\"passed_tests\":4,\"success_rate\":100.0,\"total_tests\":4},\"timestamp\":\"2025-11-26T20:40:09.174563\",\"version\":\"1.0\"}",
+  "message_hash": "/7SnBozvZsvjZc1C0N1x2umSC3pkowMvyqV0IC8mYrI=",
   "test_results": {
     "execution_metadata": {
-      "timestamp": "2025-11-26T20:26:29.102192",
-      "execution_time_seconds": 32.45,
+      "timestamp": "2025-11-26T20:40:09.106193",
+      "execution_time_seconds": 32.42,
       "runner_version": "Enhanced Test Runner v2.0",
       "environment": {
         "python_version": "3.11.13 (main, Sep 18 2025, 19:46:39) [Clang 20.1.4 ]",
@@ -50,10 +50,10 @@
     }
   },
   "git_info": {
-    "commit_hash": "d05e1f67b260131fe9268bb0a5fcbe860da66319",
+    "commit_hash": "0287c259ece3103cbaf03dbdf91dc6200d0a40b5",
     "author_name": "Juliette Faurie",
     "author_email": "juliette.faurie@imt-atlantique.net"
   },
-  "timestamp": "2025-11-26T20:26:29.167747",
+  "timestamp": "2025-11-26T20:40:09.174563",
   "signature_placeholder": "INSTRUCTOR_SIGNATURE_REQUIRED"
 }

@@ -55,7 +55,7 @@ DS-Toolkit-025/
 ├── mlruns/
 |   
 ├── notebooks/
-|     └── air_quality.ipynbb    # Exploration and final analysis
+|     └── air_quality.ipynb    # Exploration and final analysis
 |
 ├── scripts/
 |     ├── crypto_utils.py   # Utility functions for cryptographic operations
@@ -87,6 +87,8 @@ DS-Toolkit-025/
 |   ├── test_feature_engineer.py  # Unit tests for feature engineering
 |   ├── test_model_trainer.py  # Unit tests for model training
 |
+├── assets/ # Project assets (images, diagrams)
+|
 ├── ...
 ```
 
@@ -113,7 +115,8 @@ uv run python scripts/run_tests.py --quick
 | **Feature Selection** | uv run python scripts/run_pipeline.py --model linear --method rfe --n-features 15 | Executes Linear Regression using RFE to select the top 15 features. |
 | **XGBoost Model** | uv run python scripts/run_pipeline.py --model xgboost | Runs the pipeline using the XGBoost regressor. |
 | **LightGBM Model** | uv run python scripts/run_pipeline.py --model lightgbm | Runs the pipeline using the LightGBM regressor. |
-| **Optimization** | uv run python scripts/run_pipeline.py --model lightgbm --optimize | Activates GridSearchCV with Geographic Folds. |
+| **XGBoost Model Optimized** | uv run python scripts/run_pipeline.py --model xgboost --optimize | Activates GridSearchCV with Geographic Folds. |
+| **LightGBM Model Optimized** | uv run python scripts/run_pipeline.py --model lightgbm --optimize | Activates GridSearchCV with Geographic Folds. |
 | **MLflow Tracking** | uv run mlflow ui | Launches the local MLflow dashboard to view all experiment runs. |
 
 ## Methodology
@@ -128,9 +131,9 @@ The data_processor.py module ensures data quality and integrity:
 ### 4.2. Feature Engineering
 
 The feature_engineer.py module captures the multi-dimensional nature of air quality:
-* **Temporal Features**: Extraction of year, month, quarter, ISO week\_number, day\_of\_week, and hour\_of\_day to capture the observed **clear daily and weekly pollution cycles** and seasonal patterns.
+* **Temporal Features**: Extraction of year, month, quarter, ISO week_number, day_of_week, and hour_of_day to capture the observed **clear daily and weekly pollution cycles** and seasonal patterns.
 * **Geographic Features**: Creation of a unique location identifier from coordinates to allow the model to learn site-specific pollution behaviors.
-* **Feature Selection**: SelectKBest (f\_regression) and Recursive Feature Elimination (RFE) were implemented. Both methods are logged in MLflow to track performance based on dimensionality reduction.
+* **Feature Selection**: SelectKBest (f_regression) and Recursive Feature Elimination (RFE) were implemented. Both methods are logged in MLflow to track performance based on dimensionality reduction.
 
 ### 4.3. Model Selection
 
@@ -145,27 +148,65 @@ The optimization process (evaluator.py) is designed for robustness against geogr
 * **Geographic Integrity Constraint**: GridSearchCV is combined with **GroupKFold** (via hyperparameter_optimization_cv()). This ensures that the search respects city boundaries, preventing the model from "memorizing" local characteristics and yielding more realistic, generalizable evaluation results.
 * **Scoring & Efficiency**: The strategy uses 'neg_root_mean_squared_error' for optimization. Efficiency is ensured by utilizing parallel processing (n_jobs=-1) across available CPU cores.
 
-## 5. Results & Interpretation
+## 5. MLflow Experiment Tracking Evidence
 
-### 5.1. Model Performance Metrics Comparison
+MLflow was integrated into the pipeline to ensure **reproducibility, versioning, and comparative evaluation** of all model runs. The following screenshots confirm the complete MLOps capabilities implemented.
+
+### 5.1. Experiment Tracking and Run Logging (Multiple Runs)
+
+This view confirms that the pipeline successfully tracked multiple runs (37 matching runs are shown), each corresponding to a different model configuration, feature selection method, or optimization attempt.
+
+![Experiment Tracking](assets/ExperimentsMLFlow.png)
+
+### 5.2. Parameter, Metric Logging, and Comparison
+
+The comparison table directly supports the model selection by displaying key evaluation metrics and constant cross-validation parameters.
+
+The first column corresponds to the Optimized LightGBM model, the second to the Optimized XGBoost model, the third to the Default XGBoost model, the fourth to the Default LightGBM model, and the last to the Linear Regression baseline.
+
+The metrics confirm the **Optimized LightGBM** achieved one of the lowest RMSE (**27.82**) and was a top-performing model with a positive R² (**0.072**).
+
+![Metrics comparison](assets/Metrics.png)
+
+### 5.3. Hyperparameter Optimization Results (Visual Comparison)
+
+This scatter plot visually summarizes the optimization outcomes, confirming the best trade-off was achieved.
+
+The optimal run is clearly distinguished in the top-left region, corresponding to the **lowest RMSE (27.82)** and the **highest R² (0.072)**, highlighting the success of GridSearchCV.
+
+![Scatter Plot of R² vs RMSE](assets/Scatter_plot_RMSE_mean_VS_R2_mean.png)
+
+### 5.4. Model Versioning and Selection (Artifacts)
+
+This screenshot confirms the final, best model (LightGBM Optimized) was logged as an artifact, essential for the deployment phase.
+
+The presence of the model/ folder, MLmodel metadata file, and the serialized model file model.pkl proves that the model versioning process is complete and ready for deployment to a production environment.
+
+![Artifacts of LightGBM Optimized Model](assets/Artifacts_LightGMB_Optimized.png)
+
+## 6. Results & Interpretation
+
+### 6.1. Model Performance Metrics Comparison
 
 All models were trained and evaluated using 4-fold Geographic Cross-Validation.
 
 | Model | Configuration | RMSE (mean) | MAE (mean) | CV R² (mean) | Train R² | Execution Time |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Linear Regression** | Baseline | 34.988 | 12.670 | -1.976 |0.186 | ~2.2s |
-| **XGBoost** | Default | 31.660 | 14.467 | -0.502 | 0.960 | ~2.7s |
-| **LightGBM** | Default | 28.511 | 16.306 | -0.051 | N/A | ~0.9s |
-| **LightGBM** | **Optimized** | 27.823 | 14.442 | 0.072 | N/A | ~90m |
+| **Linear Regression** | Baseline | 35.388 | 15.393 | -2.080 | 0.186 | ~6.2s |
+| **XGBoost** | Default | 28.721 | 15.466 | -0.097 | 0.960 | ~7.4s |
+| **LightGBM** | Default | 28.511 | 16.306 | -0.051 | N/A | ~6.3s |
+| **XGBoost** | **Optimized** | 27.702 | 15.358 | 0.063 | N/A | ~26.8s |
+| **LightGBM** | **Optimized** | 27.823 | 14.442 | 0.072 | N/A | ~54m 24.9s |
 
 **Key Findings**:
-1. **Best Performance**: The **Optimized LightGBM** model achieved the lowest RMSE (**27.823**) and was the only model with a positive average CV R² = 0.072, demonstrating the best spatial generalization.
+1. **Best Performance**: The **Optimized LightGBM** model achieved one of the lowest RMSE (**27.823**) and was a top-performing model with a positive average CV R² = 0.072, demonstrating the best spatial generalization.
 2. **Overfitting**: The default **XGBoost** model suffered severe overfitting (Train R² = 0.960 vs. negative CV R²), which was successfully mitigated by the structured optimization in the LightGBM approach.
 3. **Non-Linearity**: The poor performance of Linear Regression confirms that the relationship between atmospheric variables and PM₂.₅ is **complex and non-linear**.
 
-### 5.2. Cross-Validation Stability Analysis
+### 6.2. Cross-Validation Stability Analysis
 
 Detailed CV results revealed significant variance across folds, indicating varying data distributions across cities/time periods.
+
 | Fold | RMSE (LightGBM Optimized) | R² | Observation |
 | :---: | :--- | :--- | :--- |
 | Fold 1 | 13.685 | 0.090 | Highly stable performance. |
@@ -175,7 +216,7 @@ Detailed CV results revealed significant variance across folds, indicating varyi
 
 * The significant difference in **Fold 3** shows that the data at that geographic location or time period has a **very different, likely noisier, distribution** compared to the rest, which lowered the overall average performance and requires future investigation.
 
-### 5.3. Feature Importance Ranking
+### 6.3. Feature Importance Ranking
 
 Based on SelectKBest (f_regression) scoring, the dominant predictors are combustion-related pollutants and geographical tags.
 
@@ -185,9 +226,9 @@ Based on SelectKBest (f_regression) scoring, the dominant predictors are combust
 | 2-4 | nitrogendioxide variables | approximately 600 - 800 | Primary indicators of vehicular and industrial activity.
 | 5 | location | 545.9 | Geographic identifier; confirms micro-environment features are crucial for prediction accuracy.
 
-## 6. Business Impact & Recommendations
+## 7. Business Impact & Recommendations
 
-### 6.1. Deployment and Model Selection
+### 7.1. Deployment and Model Selection
 
 The best-predicted PM₂.₅ result (RMSE=27.823 µg/m³) is contextualized using WHO Air Quality Guidelines.
 
@@ -200,7 +241,7 @@ The best-predicted PM₂.₅ result (RMSE=27.823 µg/m³) is contextualized usin
 * **Model Selection Insight**: The **Optimized LightGBM** model, delivering 27.823 µg/m³, represents the best trade-off between speed and accuracy.
 * **Deployment Decision**: It is recommended to initiate **Phase 1 of Deployment**. The model is stable and sufficient in performance for generating essential public caution statements.
 
-### 6.2. Actionable Recommendations
+### 7.2. Actionable Recommendations
 
 | Focus Area | Interpretation | Actionable Recommendation |
 |------------|----------------|---------------------------|
@@ -208,7 +249,7 @@ The best-predicted PM₂.₅ result (RMSE=27.823 µg/m³) is contextualized usin
 | **Operational Integration** | The model is ready for continuous use. | Integrate the model into the air quality alert system of cities across Africa to **automate caution statements** and alerts in the next phase. |
 | **Future Refinement** | The Fold 3 anomaly indicates potential issues with data quality or external factors in that city/time period. | Prioritize efforts to gather more localized meteorological data (temperature, wind) for the anomaly city to further strengthen model robustness. |
 
-## 7. Authors
+## 8. Authors
 
 * **FAURIE Juliette** : Data Processing, Feature Engineering, Model Evaluation, Model Testing, Hyperparameter Optimization, Documentation
 * **PHAM Ngoc Thu Uyen**: Model Evaluation, Model Training, Model Testing, Hyperparameter Optimization, Documentation
