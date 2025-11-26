@@ -114,7 +114,7 @@ uv run python scripts/run_tests.py --quick
 | **XGBoost Model** | uv run python scripts/run_pipeline.py --model xgboost | Runs the pipeline using the XGBoost regressor. |
 | **LightGBM Model** | uv run python scripts/run_pipeline.py --model lightgbm | Runs the pipeline using the LightGBM regressor. |
 | **Optimization** | uv run python scripts/run_pipeline.py --model lightgbm --optimize | Activates GridSearchCV with Geographic Folds. |
-| **MLflow Tracking** | mlflow ui | Launches the local MLflow dashboard to view all experiment runs. |
+| **MLflow Tracking** | uv run mlflow ui | Launches the local MLflow dashboard to view all experiment runs. |
 
 ## Methodology
 
