@@ -182,7 +182,7 @@ This screenshot confirms the final, best model (LightGBM Optimized) was logged a
 
 The presence of the model/ folder, MLmodel metadata file, and the serialized model file model.pkl proves that the model versioning process is complete and ready for deployment to a production environment.
 
-![Artifacts of LightGBM Optimized Model](assets/Artifacts_LightGMB_Optimized.png)
+![Artifacts of LightGBM Optimized Model](assets/Artifacts_LightGBM_Optimized.png)
 
 ## 6. Results & Interpretation
 
