@@ -3,11 +3,10 @@ requires = ["setuptools~=80.9.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "air_quality"
+name = "DS-Toolkit-025"
 version = "1.0.3"
 description = "Machine Learning Pipeline for Air Quality Prediction"
 requires-python = ">=3.11"
-
 dependencies = [
     "pandas~=2.3.1",
     "numpy~=2.3.1",
@@ -20,11 +19,14 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    "xgboost~=2.0.3",         
+    "lightgbm~=4.4.0",         
     "ipykernel~=6.29.5",
     "jupyter~=1.1.1",
     "pytest~=8.4.1",
     "pytest-cov>=7.0.0",
     "pytest-mock>=3.15.1",
+    "mlflow~=2.15.0",          
 ]
 
 [tool.setuptools.packages.find]
