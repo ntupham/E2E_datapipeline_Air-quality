@@ -135,7 +135,7 @@ airqualitydataanalysis/
 
 ```bash
 # Extract the project files
-cd air_quality
+cd DS-Toolkit-025
 
 # Install dependencies and package with uv
 uv sync --extra dev
