@@ -52,7 +52,7 @@ The repository adheres to a robust, modular design for MLOps readiness.
 
 ```bash
 DS-Toolkit-025/
-├── mlruns/
+├── mlruns/ #  MLflow tracking directory
 |   
 ├── notebooks/
 |     └── air_quality.ipynb    # Exploration and final analysis
