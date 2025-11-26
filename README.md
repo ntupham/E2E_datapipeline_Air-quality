@@ -172,7 +172,7 @@ The metrics confirm the **Optimized LightGBM** achieved one of the lowest RMSE (
 
 This scatter plot visually summarizes the optimization outcomes, confirming the best trade-off was achieved.
 
-The optimal run is clearly distinguished in the top-left region, corresponding to the **lowest RMSE (27.82)** and the **highest R² (0.072)**, highlighting the success of GridSearchCV.
+This scatter plot visually summarizes the optimization outcomes and model comparison. The **optimal run (LightGBM Optimized)** is clearly distinguished in the **top-left region**, corresponding to the **lowest RMSE (27.82)** and the **highest R² (0.072)**, highlighting the success of GridSearchCV. Conversely, the **Linear Regression baseline is isolated in the bottom-right region**, demonstrating its high RMSE and severely negative R², confirming its inadequacy for the complex, non-linear problem.
 
 ![Scatter Plot of R² vs RMSE](assets/Scatter_plot_RMSE_mean_VS_R2_mean.png)
 
