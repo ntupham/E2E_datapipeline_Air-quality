@@ -2,6 +2,8 @@
 
 A machine learning pipeline for air quality prediction using time-series data with geographic features, aligned with the **Evaluation** phase of the **CRISP-DM** framework.
 
+*Authors: FAURIE Juliette, PHAM Ngoc Thu Uyen and POKHAREL Sushant*
+
 ## 1. Context & Business Understanding
 
 ### Overview and Goal
